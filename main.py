@@ -1,10 +1,13 @@
-from fastapi import FastAPI, Depends
+import random
+import string
+
+from fastapi import FastAPI, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 # Importation du moteur de base de données et de la classe de base des modèles
 from database import engine, get_db
-from models import Base, Store, Box
-from schemas import StoreCreate, StoreResponse, BoxCreate, BoxResponse
+from models import Base, Store, Box, User, Order
+from schemas import StoreCreate, StoreResponse, BoxCreate, BoxResponse, UserCreate, UserResponse, OrderCreate, OrderResponse
 
 # Création de toutes les tables dans la base de données au démarrage
 # Si les tables existent déjà, SQLAlchemy s'assure de ne pas les écraser
@@ -62,3 +65,75 @@ def get_boxes(db: Session = Depends(get_db)):
     """Retourne la liste de tous les paniers disponibles sur la plateforme."""
     boxes = db.query(Box).all()
     return boxes
+
+
+# ==========================================
+# Routes pour la gestion des Utilisateurs (User)
+# ==========================================
+
+@app.post("/users/", response_model=UserResponse)
+def create_user(user: UserCreate, db: Session = Depends(get_db)):
+    """Crée un nouvel utilisateur."""
+    # Instanciation de l'objet SQLAlchemy pour l'utilisateur
+    db_user = User(**user.model_dump())
+    db.add(db_user)
+    db.commit()
+    db.refresh(db_user)
+    return db_user
+
+
+@app.get("/users/", response_model=list[UserResponse])
+def get_users(db: Session = Depends(get_db)):
+    """Renvoie la liste de tous les utilisateurs inscrits."""
+    return db.query(User).all()
+
+
+# ==========================================
+# Routes pour la gestion des Commandes (Order)
+# ==========================================
+
+@app.post("/orders/", response_model=OrderResponse)
+def create_order(order: OrderCreate, db: Session = Depends(get_db)):
+    """
+    Logique métier d'une commande :
+    1. Validation du panier (existe-t-il ? reste-t-il du stock ?).
+    2. Génération automatique d'un code de retrait secret.
+    3. Enregistrement de la commande en base.
+    4. Décrémentation de la quantité disponible du panier.
+    """
+    # 1. On cherche la boite correspondante
+    box = db.query(Box).filter(Box.id == order.box_id).first()
+    
+    # 2. Vérification de la disponibilité
+    if not box or box.quantite_dispo < 1:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, 
+            detail="Panier non disponible ou épuisé"
+        )
+        
+    # 3. Génération du code de validation à 6 caractères (lettres majuscules + chiffres)
+    caracteres = string.ascii_uppercase + string.digits
+    code_secret = ''.join(random.choices(caracteres, k=6))
+    
+    # 4. Création de la commande
+    db_order = Order(
+        user_id=order.user_id,
+        box_id=order.box_id,
+        code_validation=code_secret
+    )
+    db.add(db_order)
+    
+    # 5. Décrémentation du stock disponible pour ce panier
+    box.quantite_dispo -= 1
+    
+    db.commit()
+    db.refresh(db_order)
+    
+    return db_order
+
+
+@app.get("/orders/", response_model=list[OrderResponse])
+def get_orders(db: Session = Depends(get_db)):
+    """Liste l'historique complet de toutes les commandes passées."""
+    return db.query(Order).all()
+
