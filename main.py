@@ -3,8 +3,8 @@ from sqlalchemy.orm import Session
 
 # Importation du moteur de base de données et de la classe de base des modèles
 from database import engine, get_db
-from models import Base, Store
-from schemas import StoreCreate, StoreResponse
+from models import Base, Store, Box
+from schemas import StoreCreate, StoreResponse, BoxCreate, BoxResponse
 
 # Création de toutes les tables dans la base de données au démarrage
 # Si les tables existent déjà, SQLAlchemy s'assure de ne pas les écraser
@@ -40,3 +40,25 @@ def get_stores(db: Session = Depends(get_db)):
     """Retourne la liste de tous les magasins de la plateforme."""
     stores = db.query(Store).all()
     return stores
+
+
+# ==========================================
+# Routes pour la gestion des paniers (Box)
+# ==========================================
+
+@app.post("/boxes/", response_model=BoxResponse)
+def create_box(box: BoxCreate, db: Session = Depends(get_db)):
+    """Crée un nouveau panier (Box) lié à un magasin."""
+    # Création de l'objet SQLAlchemy (modèle ORM) à partir des données de la requête
+    db_box = Box(**box.model_dump())
+    db.add(db_box)
+    db.commit()
+    db.refresh(db_box)  # Récupère le Box avec son nouvel 'id' généré par la DB
+    return db_box
+
+
+@app.get("/boxes/", response_model=list[BoxResponse])
+def get_boxes(db: Session = Depends(get_db)):
+    """Retourne la liste de tous les paniers disponibles sur la plateforme."""
+    boxes = db.query(Box).all()
+    return boxes
