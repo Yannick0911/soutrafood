@@ -2,6 +2,7 @@ import random
 import string
 
 from fastapi import FastAPI, Depends, HTTPException, status
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 
 # Importation du moteur de base de données et de la classe de base des modèles
@@ -15,6 +16,16 @@ Base.metadata.create_all(bind=engine)
 
 # Initialisation de l'application FastAPI avec un titre personnalisé
 app = FastAPI(title="SoutraFood API")
+
+# Configuration CORS (Cross-Origin Resource Sharing)
+# Essentiel pour que notre frontend HTML (servi sur un port différent ou via file://) puisse interroger l'API
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # En developpement, on autorise tout
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # Route racine (Root endpoint)
 # Permet de vérifier rapidement que le serveur est bien démarré et fonctionnel

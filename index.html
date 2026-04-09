@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoutraFood - Paniers Magiques</title>
+    <!-- Tailwind CSS depuis le CDN officiel, conformément aux instructions -->
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<!-- Design strict : Nuances de gris, blanc, noir. Pas d'orange ni de vert. -->
+
+<body class="bg-gray-50 text-gray-900 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- En-tête (Header) -->
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-10 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <h1 class="text-2xl font-bold tracking-tight text-black">
+                SoutraFood
+            </h1>
+            <div class="text-sm font-medium text-gray-500">
+                MVP 1.0
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenu Principal -->
+    <main class="flex-grow max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+        <!-- Titre Principal -->
+        <div class="mb-8 border-b border-gray-200 pb-4">
+            <h2 class="text-xl font-semibold text-gray-800">
+                Paniers disponibles aujourd'hui
+            </h2>
+            <p class="mt-1 text-sm text-gray-500">
+                Découvrez les invendus de qualité autour de vous à prix réduit.
+            </p>
+        </div>
+
+        <!-- Conteneur Dynamique pour les "Boxes" -->
+        <div id="boxes-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- État de chargement par défaut (remplacé par le JS ensuite) -->
+            <p id="loading-message" class="text-sm text-gray-500 animate-pulse col-span-full">
+                Recherche des paniers disponibles...
+            </p>
+        </div>
+    </main>
+
+    <!-- Pied de page -->
+    <footer class="bg-white border-t border-gray-200 py-6 mt-auto">
+        <div class="max-w-5xl mx-auto px-4 text-center">
+            <p class="text-sm text-gray-500">&copy; 2026 SoutraFood. Tous droits réservés.</p>
+        </div>
+    </footer>
+
+    <!-- Logique JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const container = document.getElementById('boxes-container');
+            const loadingMsg = document.getElementById('loading-message');
+
+            try {
+                // Fetch de notre API FastAPI en local
+                // Grâce au CORS ajouté dans main.py, le navigateur n'empêchera pas cette requête
+                const response = await fetch('http://127.0.0.1:8000/boxes/');
+
+                if (!response.ok) {
+                    throw new Error(`Erreur serveur: statut ${response.status}`);
+                }
+
+                const boxes = await response.json();
+
+                // Suppression du message de chargement
+                if (loadingMsg) {
+                    loadingMsg.remove();
+                }
+
+                // Gestion de l'état "vide"
+                if (boxes.length === 0) {
+                    container.innerHTML = `
+                        <div class="col-span-full py-12 text-center bg-white border border-gray-200 rounded-lg">
+                            <p class="text-gray-500 font-medium">Aucun panier disponible pour le moment.</p>
+                            <p class="text-gray-400 text-sm mt-1">Revenez un peu plus tard !</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Affichage Dynamique des cartes
+                boxes.forEach(box => {
+                    const card = document.createElement('div');
+                    // Style de la carte : Bords arrondis, fond blanc, ombre légère, flexbox
+                    card.className = "bg-white border text-left border-gray-200 rounded text-gray-800 shadow-sm hover:shadow transition flex flex-col justify-between overflow-hidden";
+
+                    // Injection HTML de la carte
+                    card.innerHTML = `
+                        <div class="p-5 flex-grow border-b border-gray-100">
+                            <div class="flex justify-between items-start mb-2">
+                                <h3 class="text-lg font-bold text-black truncate pr-4 text-pretty">${box.titre}</h3>
+                                <span class="bg-gray-100 text-gray-800 text-xs font-semibold px-2 py-1 rounded-sm border border-gray-200 whitespace-nowrap shadow-sm">
+                                    Qte: ${box.quantite_dispo}
+                                </span>
+                            </div>
+                            
+                            <!-- Un ID temporaire pour le magasin, remplaçable plus tard via le endpoint -->
+                            <p class="text-sm font-medium text-gray-600 mb-6">
+                                Magasin Vendeur N°${box.store_id}
+                            </p>
+                            
+                            <!-- Éléments de Prix -->
+                            <div class="flex items-baseline gap-3">
+                                <span class="text-2xl font-black tracking-tight text-black">${box.prix_reduit} FCFA</span>
+                                <span class="text-sm font-medium text-gray-400 line-through">${box.prix_original} FCFA</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Zone d'action de la carte -->
+                        <div class="p-4 bg-gray-50">
+                            <button onclick="alert('Fonction de réservation à venir')" 
+                                class="w-full bg-black hover:bg-gray-800 focus:ring-2 focus:ring-offset-2 focus:ring-black text-white py-2.5 px-4 rounded text-sm font-semibold transition-colors duration-200">
+                                Réserver ce panier
+                            </button>
+                        </div>
+                    `;
+
+                    container.appendChild(card);
+                });
+
+            } catch (error) {
+                console.error("Erreur Fetch API:", error);
+                if (loadingMsg) loadingMsg.remove();
+                container.innerHTML = `
+                    <div class="col-span-full py-6 px-4 bg-gray-50 border border-gray-200 text-center rounded">
+                        <p class="text-gray-900 font-semibold mb-1">Impossible de charger les données.</p>
+                        <p class="text-gray-500 text-sm">Vérifiez que votre serveur FastAPI (uvicorn main:app) tourne bien en local sur le port 8000.</p>
+                    </div>
+                `;
+            }
+        });
+    </script>
+</body>
+
+</html>
