@@ -75,7 +75,13 @@ def get_boxes(db: Session = Depends(get_db)):
 def create_user(user: UserCreate, db: Session = Depends(get_db)):
     """Crée un nouvel utilisateur."""
     # Instanciation de l'objet SQLAlchemy pour l'utilisateur
-    db_user = User(**user.model_dump())
+    user_data = user.model_dump()
+    # On mappe manuellement le mot de passe vers le bon nom de colonne
+    db_user = User(
+        nom_complet=user_data["nom_complet"],
+        telephone=user_data["telephone"],
+        mot_de_passe_hash=user_data["mot_de_passe"]
+    )
     db.add(db_user)
     db.commit()
     db.refresh(db_user)
