@@ -26,8 +26,14 @@
             <h1 class="text-2xl font-extrabold tracking-tighter text-black">
                 SoutraFood.
             </h1>
-            <div class="text-xs font-semibold px-2 py-1 bg-black text-white rounded shadow-sm">
-                BETA
+            <div class="flex items-center gap-4">
+                <div class="text-xs font-semibold px-2 py-1 bg-black text-white rounded shadow-sm">
+                    BETA
+                </div>
+                <button id="btn-auth"
+                    class="text-sm font-semibold px-4 py-2 bg-white text-black border border-slate-200 rounded-lg shadow-sm hover:bg-slate-50 transition-colors duration-200">
+                    Connexion / Inscription
+                </button>
             </div>
         </div>
     </header>
@@ -100,11 +106,110 @@
         </div>
     </footer>
 
+    <!-- Modale d'authentification -->
+    <div id="auth-modal"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm hidden">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+            <div class="flex items-center justify-between p-6 border-b border-slate-100">
+                <h2 class="text-xl font-bold text-black">Rejoindre SoutraFood</h2>
+                <button onclick="toggleAuthModal()" class="text-slate-400 hover:text-black transition-colors"
+                    aria-label="Fermer la modale">
+                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="p-6">
+                <p class="text-slate-500 text-sm mb-6">Créez votre compte pour réserver des paniers et lutter contre le
+                    gaspillage.</p>
+                <form id="auth-form" class="space-y-4">
+                    <div>
+                        <label for="nom" class="block text-sm font-medium text-slate-700 mb-1">Nom Complet</label>
+                        <input type="text" id="nom" required
+                            class="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-black focus:border-black outline-none transition-colors">
+                    </div>
+                    <div>
+                        <label for="telephone" class="block text-sm font-medium text-slate-700 mb-1">Téléphone</label>
+                        <input type="tel" id="telephone" required
+                            class="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-black focus:border-black outline-none transition-colors">
+                    </div>
+                    <div>
+                        <label for="password" class="block text-sm font-medium text-slate-700 mb-1">Mot de passe</label>
+                        <input type="password" id="password" required
+                            class="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-black focus:border-black outline-none transition-colors">
+                    </div>
+                    <button type="submit"
+                        class="w-full bg-black text-white font-bold py-3 px-4 rounded-xl hover:bg-slate-900 transition-colors mt-2 shadow-sm">
+                        S'inscrire
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <!-- Logique JavaScript -->
     <script>
+        // Fonctions d'authentification globales
+        function toggleAuthModal() {
+            const modal = document.getElementById('auth-modal');
+            modal.classList.toggle('hidden');
+        }
         document.addEventListener('DOMContentLoaded', async () => {
             const container = document.getElementById('boxes-container');
             const loadingState = document.getElementById('loading-state');
+            const btnAuth = document.getElementById('btn-auth');
+            const authForm = document.getElementById('auth-form');
+
+            // Vérification de la session
+            const currentUserId = localStorage.getItem('soutrafood_user_id');
+            if (currentUserId) {
+                btnAuth.textContent = 'Mon Profil';
+                btnAuth.onclick = () => alert('Connecté en tant que: ' + currentUserId);
+            } else {
+                btnAuth.onclick = toggleAuthModal;
+            }
+
+            // Gestion de l'inscription
+            if (authForm) {
+                authForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+
+                    const nom = document.getElementById('nom').value;
+                    const telephone = document.getElementById('telephone').value;
+                    const password = document.getElementById('password').value;
+
+                    try {
+                        const response = await fetch('http://127.0.0.1:8000/users/', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                nom_complet: nom,
+                                telephone: telephone,
+                                mot_de_passe: password
+                            })
+                        });
+
+                        if (!response.ok) {
+                            throw new Error("Erreur lors de l'inscription");
+                        }
+
+                        const data = await response.json();
+                        localStorage.setItem('soutrafood_user_id', data.id);
+
+                        toggleAuthModal();
+                        btnAuth.textContent = 'Mon Profil';
+                        btnAuth.onclick = () => alert('Connecté en tant que: ' + data.id);
+
+                        alert('Inscription réussie ! Vous pouvez maintenant réserver des paniers.');
+                    } catch (error) {
+                        console.error('Erreur inscription:', error);
+                        alert("Une erreur est survenue lors de l'inscription.");
+                    }
+                });
+            }
 
             try {
                 // Petite simulation de lenteur réseau (500ms) pour admirer le Skeleton Loader
@@ -134,7 +239,7 @@
                 // Génération des cartes Premium
                 boxes.forEach(box => {
                     const card = document.createElement('div');
-                    
+
                     const isEpuise = box.quantite_dispo === 0;
                     const cardOpacityClass = isEpuise ? 'opacity-50 grayscale pointer-events-none' : '';
                     const badgeText = isEpuise ? 'Épuisé' : box.quantite_dispo + ' dispo';
@@ -194,15 +299,22 @@
 
         // Fonction globale appelée au clic sur le bouton "Réserver"
         async function reserverPanier(boxId) {
+            const userId = localStorage.getItem('soutrafood_user_id');
+            if (!userId) {
+                alert("Veuillez vous inscrire pour réserver ce panier.");
+                toggleAuthModal();
+                return;
+            }
+
             try {
                 const response = await fetch('http://127.0.0.1:8000/orders/', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
                     },
-                    // Pour le MVP, on simule que l'utilisateur avec l'ID 1 est authentifié et agit
+                    // Utilisation de l'ID utilisateur réel
                     body: JSON.stringify({
-                        user_id: 1,
+                        user_id: parseInt(userId),
                         box_id: boxId
                     })
                 });
