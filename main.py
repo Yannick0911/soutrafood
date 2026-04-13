@@ -5,6 +5,7 @@ from fastapi import FastAPI, Depends, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from passlib.context import CryptContext
+from pydantic import BaseModel
 
 # Importation du moteur de base de données et de la classe de base des modèles
 from database import engine, get_db
@@ -32,6 +33,13 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 def get_password_hash(password):
     return pwd_context.hash(password)
+
+def verify_password(plain_password, hashed_password):
+    return pwd_context.verify(plain_password, hashed_password)
+
+class UserLogin(BaseModel):
+    telephone: str
+    mot_de_passe: str
 
 # Route racine (Root endpoint)
 # Permet de vérifier rapidement que le serveur est bien démarré et fonctionnel
@@ -91,6 +99,11 @@ def get_boxes(db: Session = Depends(get_db)):
 @app.post("/users/", response_model=UserResponse)
 def create_user(user: UserCreate, db: Session = Depends(get_db)):
     """Crée un nouvel utilisateur."""
+    # Vérification des doublons sur le numéro de téléphone
+    existing_user = db.query(User).filter(User.telephone == user.telephone).first()
+    if existing_user:
+        raise HTTPException(status_code=400, detail="Ce numéro de téléphone est déjà utilisé.")
+        
     # Instanciation de l'objet SQLAlchemy pour l'utilisateur
     user_data = user.model_dump()
     # On mappe manuellement le mot de passe vers le bon nom de colonne
@@ -109,6 +122,16 @@ def create_user(user: UserCreate, db: Session = Depends(get_db)):
 def get_users(db: Session = Depends(get_db)):
     """Renvoie la liste de tous les utilisateurs inscrits."""
     return db.query(User).all()
+
+
+@app.post("/login/")
+def login(user: UserLogin, db: Session = Depends(get_db)):
+    """Connecte l'utilisateur et vérifie son mot de passe."""
+    db_user = db.query(User).filter(User.telephone == user.telephone).first()
+    if not db_user or not verify_password(user.mot_de_passe, db_user.mot_de_passe_hash):
+        raise HTTPException(status_code=401, detail="Identifiants incorrects")
+    
+    return {"id": db_user.id, "telephone": db_user.telephone, "nom_complet": db_user.nom_complet}
 
 
 # ==========================================

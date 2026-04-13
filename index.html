@@ -273,25 +273,28 @@
                 <p class="text-slate-500 text-sm mb-6">Créez votre compte pour réserver des paniers et lutter contre le
                     gaspillage.</p>
                 <form id="auth-form" class="space-y-4">
-                    <div>
+                    <div id="div-nom">
                         <label for="nom" class="block text-sm font-medium text-slate-700 mb-1">Nom Complet</label>
                         <input type="text" id="nom" required
-                            class="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-black focus:border-black outline-none transition-colors">
+                            class="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none transition-colors">
                     </div>
                     <div>
                         <label for="telephone" class="block text-sm font-medium text-slate-700 mb-1">Téléphone</label>
                         <input type="tel" id="telephone" required
-                            class="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-black focus:border-black outline-none transition-colors">
+                            class="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none transition-colors">
                     </div>
                     <div>
                         <label for="password" class="block text-sm font-medium text-slate-700 mb-1">Mot de passe</label>
                         <input type="password" id="password" required
-                            class="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-black focus:border-black outline-none transition-colors">
+                            class="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none transition-colors">
                     </div>
                     <button type="submit"
                         class="w-full bg-orange-500 text-white font-bold py-4 px-4 rounded-full shadow-lg shadow-orange-500/30 hover:bg-orange-600 hover:-translate-y-0.5 transition-all mt-4">
                         Créer mon compte
                     </button>
+                    <p id="toggle-auth-mode"
+                        class="text-sm text-center text-slate-500 mt-4 cursor-pointer hover:text-orange-500 font-medium transition-colors">
+                        Déjà un compte ? Se connecter</p>
                 </form>
             </div>
         </div>
@@ -312,17 +315,51 @@
             const loadingState = document.getElementById('loading-state');
             const btnAuth = document.getElementById('btn-auth');
             const authForm = document.getElementById('auth-form');
+            const toggleAuthModeBtn = document.getElementById('toggle-auth-mode');
+
+            let isLoginMode = false;
+
+            if (toggleAuthModeBtn) {
+                toggleAuthModeBtn.addEventListener('click', () => {
+                    isLoginMode = !isLoginMode;
+                    const divNom = document.getElementById('div-nom');
+                    const btnSubmit = document.querySelector('#auth-form button[type="submit"]');
+                    const title = document.querySelector('#auth-modal h2');
+                    const inputNom = document.getElementById('nom');
+
+                    if (isLoginMode) {
+                        divNom.classList.add('hidden');
+                        inputNom.required = false;
+                        btnSubmit.textContent = 'Se connecter';
+                        title.textContent = 'Bon retour !';
+                        toggleAuthModeBtn.textContent = "Pas encore de compte ? S'inscrire";
+                    } else {
+                        divNom.classList.remove('hidden');
+                        inputNom.required = true;
+                        btnSubmit.textContent = 'Créer mon compte';
+                        title.textContent = 'Rejoindre SoutraFood';
+                        toggleAuthModeBtn.textContent = "Déjà un compte ? Se connecter";
+                    }
+                });
+            }
+
+            const handleLogout = () => {
+                if (confirm("Voulez-vous vous déconnecter ?")) {
+                    localStorage.removeItem('soutrafood_user_id');
+                    window.location.reload();
+                }
+            };
 
             // Vérification de la session
             const currentUserId = localStorage.getItem('soutrafood_user_id');
             if (currentUserId) {
                 btnAuth.textContent = 'Mon Profil';
-                btnAuth.onclick = () => alert('Connecté en tant que: ' + currentUserId);
+                btnAuth.onclick = handleLogout;
             } else {
                 btnAuth.onclick = toggleAuthModal;
             }
 
-            // Gestion de l'inscription
+            // Gestion de l'inscription et connexion
             if (authForm) {
                 authForm.addEventListener('submit', async (e) => {
                     e.preventDefault();
@@ -331,21 +368,23 @@
                     const telephone = document.getElementById('telephone').value;
                     const password = document.getElementById('password').value;
 
+                    const url = isLoginMode ? 'http://127.0.0.1:8000/login/' : 'http://127.0.0.1:8000/users/';
+                    const payload = isLoginMode
+                        ? { telephone: telephone, mot_de_passe: password }
+                        : { nom_complet: nom, telephone: telephone, mot_de_passe: password };
+
                     try {
-                        const response = await fetch('http://127.0.0.1:8000/users/', {
+                        const response = await fetch(url, {
                             method: 'POST',
                             headers: {
                                 'Content-Type': 'application/json'
                             },
-                            body: JSON.stringify({
-                                nom_complet: nom,
-                                telephone: telephone,
-                                mot_de_passe: password
-                            })
+                            body: JSON.stringify(payload)
                         });
 
                         if (!response.ok) {
-                            throw new Error("Erreur lors de l'inscription");
+                            const errorData = await response.json();
+                            throw new Error(errorData.detail || "Erreur lors de l'opération");
                         }
 
                         const data = await response.json();
@@ -353,12 +392,14 @@
 
                         toggleAuthModal();
                         btnAuth.textContent = 'Mon Profil';
-                        btnAuth.onclick = () => alert('Connecté en tant que: ' + data.id);
+                        btnAuth.onclick = handleLogout;
 
-                        alert('Inscription réussie ! Vous pouvez maintenant réserver des paniers.');
+                        const successMsg = isLoginMode ? 'Connexion réussie !' : 'Inscription réussie ! Vous pouvez maintenant réserver des paniers.';
+                        alert(successMsg);
+
                     } catch (error) {
-                        console.error('Erreur inscription:', error);
-                        alert("Une erreur est survenue lors de l'inscription.");
+                        console.error('Erreur authentification:', error);
+                        alert(error.message);
                     }
                 });
             }
