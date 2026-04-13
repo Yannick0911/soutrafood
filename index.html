@@ -5,50 +5,98 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SoutraFood - Paniers Magiques</title>
-    <!-- Tailwind CSS depuis le CDN officiel, conformément aux instructions -->
+    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Texture à points fins, minimaliste et Startup */
+        .bg-dots {
+            background-image: radial-gradient(#e2e8f0 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
+        }
+    </style>
 </head>
-<!-- Design strict : Nuances de gris, blanc, noir. Pas d'orange ni de vert. -->
 
-<body class="bg-gray-50 text-gray-900 font-sans antialiased min-h-screen flex flex-col">
+<!-- Body : Blanc pur avec la texture subtle -->
 
-    <!-- En-tête (Header) -->
-    <header class="bg-white border-b border-gray-200 sticky top-0 z-10 shadow-sm">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <h1 class="text-2xl font-bold tracking-tight text-black">
-                SoutraFood
+<body class="bg-white bg-dots text-slate-900 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- En-tête : Verre dépoli -->
+    <header class="sticky top-0 z-20 backdrop-blur-md bg-white/80 border-b border-slate-200">
+        <div class="max-w-5xl mx-auto px-6 h-20 flex items-center justify-between">
+            <h1 class="text-2xl font-extrabold tracking-tighter text-black">
+                SoutraFood.
             </h1>
-            <div class="text-sm font-medium text-gray-500">
-                MVP 1.0
+            <div class="text-xs font-semibold px-2 py-1 bg-black text-white rounded shadow-sm">
+                BETA
             </div>
         </div>
     </header>
 
     <!-- Contenu Principal -->
-    <main class="flex-grow max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
-        <!-- Titre Principal -->
-        <div class="mb-8 border-b border-gray-200 pb-4">
-            <h2 class="text-xl font-semibold text-gray-800">
-                Paniers disponibles aujourd'hui
+    <main class="flex-grow max-w-5xl mx-auto px-6 py-12 w-full">
+        <!-- Titre de Page -->
+        <div class="mb-10 text-center sm:text-left">
+            <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-black mb-2">
+                Paniers d'aujourd'hui
             </h2>
-            <p class="mt-1 text-sm text-gray-500">
-                Découvrez les invendus de qualité autour de vous à prix réduit.
+            <p class="text-slate-500 text-sm sm:text-base max-w-2xl">
+                Sauvez des repas de qualité autour de vous et luttez contre le gaspillage à des prix imbattables.
             </p>
         </div>
 
         <!-- Conteneur Dynamique pour les "Boxes" -->
-        <div id="boxes-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            <!-- État de chargement par défaut (remplacé par le JS ensuite) -->
-            <p id="loading-message" class="text-sm text-gray-500 animate-pulse col-span-full">
-                Recherche des paniers disponibles...
-            </p>
+        <div id="boxes-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- Skeleton Loader pour l'UX de chargement -->
+            <div id="loading-state" class="contents">
+                <!-- 3 cartes squelettes pour habiller la grille -->
+                <div
+                    class="bg-white border border-slate-200 rounded-xl shadow-sm p-6 flex flex-col h-[320px] animate-pulse">
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="h-6 bg-slate-200 rounded w-2/3"></div>
+                        <div class="h-6 bg-slate-100 rounded-full w-16"></div>
+                    </div>
+                    <div class="h-4 bg-slate-100 rounded w-1/3 mb-auto"></div>
+                    <div class="flex items-baseline gap-3 mb-6">
+                        <div class="h-8 bg-slate-200 rounded w-24"></div>
+                        <div class="h-4 bg-slate-100 rounded w-12"></div>
+                    </div>
+                    <div class="h-12 bg-slate-200 rounded-lg w-full mt-2"></div>
+                </div>
+                <div
+                    class="bg-white border border-slate-200 rounded-xl shadow-sm p-6 flex flex-col h-[320px] animate-pulse hidden sm:flex">
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="h-6 bg-slate-200 rounded w-1/2"></div>
+                        <div class="h-6 bg-slate-100 rounded-full w-16"></div>
+                    </div>
+                    <div class="h-4 bg-slate-100 rounded w-1/4 mb-auto"></div>
+                    <div class="flex items-baseline gap-3 mb-6">
+                        <div class="h-8 bg-slate-200 rounded w-20"></div>
+                        <div class="h-4 bg-slate-100 rounded w-10"></div>
+                    </div>
+                    <div class="h-12 bg-slate-200 rounded-lg w-full mt-2"></div>
+                </div>
+                <div
+                    class="bg-white border border-slate-200 rounded-xl shadow-sm p-6 flex flex-col h-[320px] animate-pulse hidden lg:flex">
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="h-6 bg-slate-200 rounded w-3/4"></div>
+                        <div class="h-6 bg-slate-100 rounded-full w-16"></div>
+                    </div>
+                    <div class="h-4 bg-slate-100 rounded w-1/2 mb-auto"></div>
+                    <div class="flex items-baseline gap-3 mb-6">
+                        <div class="h-8 bg-slate-200 rounded w-28"></div>
+                        <div class="h-4 bg-slate-100 rounded w-14"></div>
+                    </div>
+                    <div class="h-12 bg-slate-200 rounded-lg w-full mt-2"></div>
+                </div>
+            </div>
         </div>
     </main>
 
     <!-- Pied de page -->
-    <footer class="bg-white border-t border-gray-200 py-6 mt-auto">
-        <div class="max-w-5xl mx-auto px-4 text-center">
-            <p class="text-sm text-gray-500">&copy; 2026 SoutraFood. Tous droits réservés.</p>
+    <footer class="bg-white/80 backdrop-blur-sm border-t border-slate-200 mt-auto">
+        <div class="max-w-5xl mx-auto px-6 py-6 text-center flex items-center justify-between">
+            <p class="text-sm text-slate-500 font-medium">&copy; 2026 SoutraFood</p>
+            <p class="text-sm text-slate-400">Paiement Mobile Money supporté</p>
         </div>
     </footer>
 
@@ -56,68 +104,75 @@
     <script>
         document.addEventListener('DOMContentLoaded', async () => {
             const container = document.getElementById('boxes-container');
-            const loadingMsg = document.getElementById('loading-message');
+            const loadingState = document.getElementById('loading-state');
 
             try {
-                // Fetch de notre API FastAPI en local
-                // Grâce au CORS ajouté dans main.py, le navigateur n'empêchera pas cette requête
-                const response = await fetch('http://127.0.0.1:8000/boxes/');
+                // Petite simulation de lenteur réseau (500ms) pour admirer le Skeleton Loader
+                await new Promise(r => setTimeout(r, 500));
 
+                const response = await fetch('http://127.0.0.1:8000/boxes/');
                 if (!response.ok) {
                     throw new Error(`Erreur serveur: statut ${response.status}`);
                 }
-
                 const boxes = await response.json();
 
-                // Suppression du message de chargement
-                if (loadingMsg) {
-                    loadingMsg.remove();
+                // On efface le loader
+                if (loadingState) {
+                    loadingState.remove();
                 }
 
-                // Gestion de l'état "vide"
                 if (boxes.length === 0) {
                     container.innerHTML = `
-                        <div class="col-span-full py-12 text-center bg-white border border-gray-200 rounded-lg">
-                            <p class="text-gray-500 font-medium">Aucun panier disponible pour le moment.</p>
-                            <p class="text-gray-400 text-sm mt-1">Revenez un peu plus tard !</p>
+                        <div class="col-span-full py-16 text-center bg-white border border-slate-200 rounded-2xl shadow-sm">
+                            <p class="text-slate-800 text-lg font-bold">Aucun panier disponible</p>
+                            <p class="text-slate-500 text-sm mt-2">Notre algorithme n'a repéré aucun invendu avec vos critères.</p>
                         </div>
                     `;
                     return;
                 }
 
-                // Affichage Dynamique des cartes
+                // Génération des cartes Premium
                 boxes.forEach(box => {
                     const card = document.createElement('div');
-                    // Style de la carte : Bords arrondis, fond blanc, ombre légère, flexbox
-                    card.className = "bg-white border text-left border-gray-200 rounded text-gray-800 shadow-sm hover:shadow transition flex flex-col justify-between overflow-hidden";
+                    
+                    const isEpuise = box.quantite_dispo === 0;
+                    const cardOpacityClass = isEpuise ? 'opacity-50 grayscale pointer-events-none' : '';
+                    const badgeText = isEpuise ? 'Épuisé' : box.quantite_dispo + ' dispo';
+                    const badgeColor = isEpuise ? 'bg-slate-200 text-slate-500' : 'bg-slate-100 text-slate-700';
+                    const buttonState = isEpuise ? 'disabled' : '';
+                    const buttonStyle = isEpuise ? 'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none' : 'bg-black text-white hover:bg-slate-900 hover:shadow-lg focus:ring-2 focus:ring-black';
+                    const buttonText = isEpuise ? 'Stock épuisé' : 'Réserver';
+                    const onClickAction = isEpuise ? '' : 'onclick="reserverPanier(' + box.id + ')"';
 
-                    // Injection HTML de la carte
+                    card.className = `bg-white border border-slate-200 rounded-2xl shadow-sm transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-xl hover:border-slate-300 flex flex-col justify-between overflow-hidden group ${cardOpacityClass}`;
+
                     card.innerHTML = `
-                        <div class="p-5 flex-grow border-b border-gray-100">
-                            <div class="flex justify-between items-start mb-2">
-                                <h3 class="text-lg font-bold text-black truncate pr-4 text-pretty">${box.titre}</h3>
-                                <span class="bg-gray-100 text-gray-800 text-xs font-semibold px-2 py-1 rounded-sm border border-gray-200 whitespace-nowrap shadow-sm">
-                                    Qte: ${box.quantite_dispo}
+                        <div class="p-6 flex-grow border-b border-slate-100">
+                            <!-- Titre et Badge -->
+                            <div class="flex justify-between items-start mb-4">
+                                <h3 class="text-xl font-bold tracking-tight text-black line-clamp-2 pr-4 leading-tight">${box.titre}</h3>
+                                <span class="${badgeColor} text-xs font-bold px-3 py-1.5 rounded-full shadow-sm border border-slate-200/60 whitespace-nowrap">
+                                    ${badgeText}
                                 </span>
                             </div>
                             
-                            <!-- Un ID temporaire pour le magasin, remplaçable plus tard via le endpoint -->
-                            <p class="text-sm font-medium text-gray-600 mb-6">
-                                Magasin Vendeur N°${box.store_id}
+                            <!-- Sous-titre : Magasin -->
+                            <p class="text-sm font-semibold text-slate-500 mb-8">
+                                Magasin #${box.store_id}
                             </p>
                             
-                            <!-- Éléments de Prix -->
-                            <div class="flex items-baseline gap-3">
-                                <span class="text-2xl font-black tracking-tight text-black">${box.prix_reduit} FCFA</span>
-                                <span class="text-sm font-medium text-gray-400 line-through">${box.prix_original} FCFA</span>
+                            <!-- Prix -->
+                            <div class="flex items-baseline gap-3 mt-auto">
+                                <span class="text-3xl font-extrabold tracking-tighter text-black">${box.prix_reduit} FCFA</span>
+                                <span class="text-sm font-bold text-slate-400 line-through decoration-2 decoration-slate-500">${box.prix_original} FCFA</span>
                             </div>
                         </div>
                         
-                        <!-- Zone d'action de la carte -->
-                        <div class="p-4 bg-gray-50">
-                            <button onclick="alert('Fonction de réservation à venir')" 
-                                class="w-full bg-black hover:bg-gray-800 focus:ring-2 focus:ring-offset-2 focus:ring-black text-white py-2.5 px-4 rounded text-sm font-semibold transition-colors duration-200">
-                                Réserver ce panier
+                        <!-- CTA -->
+                        <div class="p-5">
+                            <button ${onClickAction} ${buttonState}
+                                class="w-full ${buttonStyle} font-semibold py-3.5 px-4 rounded-xl text-sm transition-all duration-300 ease-in-out">
+                                ${buttonText}
                             </button>
                         </div>
                     `;
@@ -127,15 +182,49 @@
 
             } catch (error) {
                 console.error("Erreur Fetch API:", error);
-                if (loadingMsg) loadingMsg.remove();
+                if (loadingState) loadingState.remove();
                 container.innerHTML = `
-                    <div class="col-span-full py-6 px-4 bg-gray-50 border border-gray-200 text-center rounded">
-                        <p class="text-gray-900 font-semibold mb-1">Impossible de charger les données.</p>
-                        <p class="text-gray-500 text-sm">Vérifiez que votre serveur FastAPI (uvicorn main:app) tourne bien en local sur le port 8000.</p>
+                    <div class="col-span-full py-12 px-6 bg-white border border-red-100 text-center rounded-2xl shadow-sm">
+                        <p class="text-slate-900 font-bold text-lg mb-2">Erreur de chargement</p>
+                        <p class="text-slate-500 text-sm">Veuillez vérifier votre connexion à l'API SoutraFood.</p>
                     </div>
                 `;
             }
         });
+
+        // Fonction globale appelée au clic sur le bouton "Réserver"
+        async function reserverPanier(boxId) {
+            try {
+                const response = await fetch('http://127.0.0.1:8000/orders/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    // Pour le MVP, on simule que l'utilisateur avec l'ID 1 est authentifié et agit
+                    body: JSON.stringify({
+                        user_id: 1,
+                        box_id: boxId
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error("Panier introuvable ou rupture de stock.");
+                }
+
+                // Récupération de la commande confirmée
+                const resultat = await response.json();
+
+                // Affichage du précieux code secret de validation
+                alert(`🎉 Réservation confirmée !\n\nL'achat est validé. Votre code secret à présenter au magasin pour récupérer votre commande est : ${resultat.code_validation}`);
+
+                // Rafraîchissement de la page. Le fetch() se relancera et les stocks actualisés seront rapatriés
+                window.location.reload();
+
+            } catch (error) {
+                console.error("Erreur de réservation:", error);
+                alert("Désolé, ce panier n'est plus disponible ou une erreur serveur est survenue.");
+            }
+        }
     </script>
 </body>
 
