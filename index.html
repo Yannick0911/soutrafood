@@ -18,28 +18,65 @@
 
 <!-- Body : Blanc pur avec la texture subtle -->
 
-<body class="bg-white bg-dots text-slate-900 font-sans antialiased min-h-screen flex flex-col">
+<body class="bg-slate-50 bg-dots text-slate-900 font-sans antialiased min-h-screen flex flex-col">
 
-    <!-- En-tête : Verre dépoli -->
-    <header class="sticky top-0 z-20 backdrop-blur-md bg-white/80 border-b border-slate-200">
-        <div class="max-w-5xl mx-auto px-6 h-20 flex items-center justify-between">
-            <h1 class="text-2xl font-extrabold tracking-tighter text-black">
-                SoutraFood.
-            </h1>
-            <div class="flex items-center gap-4">
-                <div class="text-xs font-semibold px-2 py-1 bg-black text-white rounded shadow-sm">
+    <!-- En-tête : Verre dépoli avec Navigation -->
+    <header
+        class="sticky top-0 z-20 backdrop-blur-md bg-white/90 border-b border-slate-200 shadow-sm transition-all duration-300">
+        <div class="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <h1 class="text-2xl font-extrabold tracking-tighter text-orange-500">
+                    SoutraFood.
+                </h1>
+                <div class="text-[10px] font-bold px-2 py-0.5 bg-orange-100 text-orange-600 rounded-full">
                     BETA
                 </div>
-                <button id="btn-auth"
-                    class="text-sm font-semibold px-4 py-2 bg-white text-black border border-slate-200 rounded-lg shadow-sm hover:bg-slate-50 transition-colors duration-200">
-                    Connexion / Inscription
-                </button>
             </div>
+
+            <!-- Menu Central -->
+            <nav class="hidden md:flex items-center gap-8 font-medium text-sm text-slate-600">
+                <a href="#paniers" class="hover:text-orange-500 transition-colors">Les Paniers</a>
+                <button onclick="toggleModal('partner-modal')"
+                    class="hover:text-orange-500 transition-colors font-medium">Devenir Partenaire</button>
+                <button onclick="toggleModal('about-modal')"
+                    class="hover:text-orange-500 transition-colors font-medium">Qui sommes-nous ?</button>
+            </nav>
+
+            <button id="btn-auth"
+                class="text-sm font-bold px-6 py-2.5 bg-white text-slate-800 border-2 border-slate-200 rounded-full shadow-sm hover:border-orange-500 hover:text-orange-500 transition-all duration-300">
+                Connexion
+            </button>
         </div>
     </header>
 
+    <!-- Section Hero -->
+    <section
+        class="w-full bg-gradient-to-br from-orange-50 via-white to-orange-100/40 py-24 border-b border-slate-200 relative overflow-hidden">
+        <!-- Décoration légère -->
+        <div class="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 bg-orange-200/30 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-72 h-72 bg-orange-300/20 rounded-full blur-3xl"></div>
+
+        <div class="max-w-4xl mx-auto px-6 text-center relative z-10">
+            <h2 class="text-5xl md:text-6xl font-extrabold tracking-tight text-slate-900 mb-6 leading-tight">
+                Mangez bien. Dépensez moins. <br><span class="text-orange-500">Sauvez la planète.</span>
+            </h2>
+            <p class="text-lg md:text-xl text-slate-600 mb-10 max-w-2xl mx-auto leading-relaxed">
+                Rejoignez le mouvement anti-gaspillage à Abidjan. Sauvez des repas frais et locaux à prix réduit tout en
+                soutenant l'économie circulaire.
+            </p>
+            <a href="#paniers"
+                class="inline-flex items-center gap-2 bg-orange-500 text-white font-bold text-lg px-8 py-4 rounded-full shadow-xl shadow-orange-500/30 hover:bg-orange-600 hover:-translate-y-1 hover:shadow-orange-500/40 transition-all duration-300">
+                Voir les paniers du jour
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                </svg>
+            </a>
+        </div>
+    </section>
+
     <!-- Contenu Principal -->
-    <main class="flex-grow max-w-5xl mx-auto px-6 py-12 w-full">
+    <main id="paniers" class="flex-grow max-w-6xl mx-auto px-6 py-16 w-full scroll-mt-20">
         <!-- Titre de Page -->
         <div class="mb-10 text-center sm:text-left">
             <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-black mb-2">
@@ -99,16 +136,128 @@
     </main>
 
     <!-- Pied de page -->
-    <footer class="bg-white/80 backdrop-blur-sm border-t border-slate-200 mt-auto">
-        <div class="max-w-5xl mx-auto px-6 py-6 text-center flex items-center justify-between">
-            <p class="text-sm text-slate-500 font-medium">&copy; 2026 SoutraFood</p>
-            <p class="text-sm text-slate-400">Paiement Mobile Money supporté</p>
+    <footer class="bg-white border-t border-slate-200 mt-auto pt-16 pb-8">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
+                <div class="md:col-span-2">
+                    <h3 class="text-2xl font-extrabold tracking-tighter text-orange-500 mb-4">SoutraFood.</h3>
+                    <p class="text-sm text-slate-500 max-w-sm leading-relaxed">
+                        L'application n°1 de lutte contre le gaspillage alimentaire en Côte d'Ivoire. Chaque repas sauvé
+                        est une victoire pour le climat et pour votre portefeuille.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-slate-900 mb-4 tracking-wide uppercase text-sm">Liens Utiles</h4>
+                    <ul class="space-y-3 text-sm text-slate-500 font-medium">
+                        <li><button onclick="toggleModal('about-modal')"
+                                class="hover:text-orange-500 transition-colors">Notre Mission</button></li>
+                        <li><button onclick="toggleModal('partner-modal')"
+                                class="hover:text-orange-500 transition-colors">Devenir Partenaire</button></li>
+                        <li><a href="#" class="hover:text-orange-500 transition-colors">Mentions Légales</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-slate-900 mb-4 tracking-wide uppercase text-sm">Contact</h4>
+                    <p class="text-sm text-slate-500 mb-2 font-medium">Abidjan, Côte d'Ivoire</p>
+                    <p class="text-sm text-slate-500 mb-6 font-medium">hello@soutrafood.ci</p>
+                    <div class="flex gap-3">
+                        <a href="#"
+                            class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 hover:bg-orange-500 hover:text-white transition-all shadow-sm">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path fill-rule="evenodd"
+                                    d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"
+                                    clip-rule="evenodd" />
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-slate-100 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
+                <p class="text-sm text-slate-400 font-medium">&copy; 2026 SoutraFood CI. Tous droits réservés.</p>
+                <p
+                    class="text-xs text-slate-500 font-bold px-3 py-1.5 bg-slate-100 rounded-full border border-slate-200">
+                    Paiement Mobile Money Supporté</p>
+            </div>
         </div>
     </footer>
 
+    <!-- Modale "Qui sommes-nous ?" -->
+    <div id="about-modal"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm hidden transition-opacity">
+        <div
+            class="bg-white rounded-[2rem] shadow-2xl w-full max-w-lg overflow-hidden relative transform transition-transform scale-100">
+            <div class="p-10 text-center">
+                <button onclick="toggleModal('about-modal')"
+                    class="absolute top-6 right-6 w-10 h-10 flex items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:text-slate-900 hover:bg-slate-200 transition-colors">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+                <div
+                    class="w-20 h-20 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-6 text-4xl shadow-inner">
+                    🌍</div>
+                <h2 class="text-2xl font-extrabold text-slate-900 mb-4">Notre Mission</h2>
+                <p class="text-slate-600 leading-relaxed text-sm text-left font-medium">
+                    <span class="text-orange-500 font-bold">SoutraFood</span> est née d'un constat alarmant : chaque
+                    jour à Abidjan, d'excellents repas finissent à la poubelle alors que de nombreuses personnes
+                    cherchent à se nourrir à petit prix.<br><br>
+                    Nous connectons les restaurateurs, supermarchés, et boulangeries souhaitant valoriser leurs invendus
+                    avec les habitants du quartier.<br><br>
+                    Ensemble, réduisons le gaspillage et créons une économie circulaire bienveillante.
+                </p>
+                <button onclick="toggleModal('about-modal')"
+                    class="mt-8 w-full bg-slate-900 text-white font-bold py-3.5 px-6 rounded-full hover:bg-slate-800 transition-colors">Fermer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale "Devenir Partenaire" -->
+    <div id="partner-modal"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm hidden transition-opacity">
+        <div class="bg-white rounded-[2rem] shadow-2xl w-full max-w-md overflow-hidden relative">
+            <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+                <h2 class="text-xl font-extrabold text-slate-900">Devenir Partenaire</h2>
+                <button onclick="toggleModal('partner-modal')"
+                    class="w-10 h-10 flex items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:text-slate-900 hover:bg-slate-200 transition-colors">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="p-8">
+                <p class="text-sm text-slate-500 font-medium mb-6">Générez des revenus sur vos invendus et attirez de
+                    nouveaux clients en boutique.</p>
+                <form id="partner-form" class="space-y-5"
+                    onsubmit="event.preventDefault(); alert('Merci ! Votre demande a été reçue. Notre équipe vous recontactera rapidement.'); toggleModal('partner-modal');">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1.5">Nom de votre commerce</label>
+                        <input type="text" required
+                            class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1.5">Numéro de téléphone</label>
+                        <input type="tel" required
+                            class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1.5">Quartier / Emplacement</label>
+                        <input type="text" required placeholder="Ex: Cocody, Marcory..."
+                            class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none transition-colors">
+                    </div>
+                    <button type="submit"
+                        class="w-full bg-orange-500 text-white font-bold py-4 px-4 rounded-full shadow-lg shadow-orange-500/30 hover:bg-orange-600 hover:-translate-y-0.5 transition-all mt-4">
+                        Envoyer ma candidature
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <!-- Modale d'authentification -->
     <div id="auth-modal"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm hidden">
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm hidden">
         <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
             <div class="flex items-center justify-between p-6 border-b border-slate-100">
                 <h2 class="text-xl font-bold text-black">Rejoindre SoutraFood</h2>
@@ -140,8 +289,8 @@
                             class="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-black focus:border-black outline-none transition-colors">
                     </div>
                     <button type="submit"
-                        class="w-full bg-black text-white font-bold py-3 px-4 rounded-xl hover:bg-slate-900 transition-colors mt-2 shadow-sm">
-                        S'inscrire
+                        class="w-full bg-orange-500 text-white font-bold py-4 px-4 rounded-full shadow-lg shadow-orange-500/30 hover:bg-orange-600 hover:-translate-y-0.5 transition-all mt-4">
+                        Créer mon compte
                     </button>
                 </form>
             </div>
@@ -150,10 +299,13 @@
 
     <!-- Logique JavaScript -->
     <script>
-        // Fonctions d'authentification globales
+        // Fonctions de modales globales
+        function toggleModal(id) {
+            const modal = document.getElementById(id);
+            if (modal) modal.classList.toggle('hidden');
+        }
         function toggleAuthModal() {
-            const modal = document.getElementById('auth-modal');
-            modal.classList.toggle('hidden');
+            toggleModal('auth-modal');
         }
         document.addEventListener('DOMContentLoaded', async () => {
             const container = document.getElementById('boxes-container');
@@ -236,47 +388,55 @@
                     return;
                 }
 
-                // Génération des cartes Premium
+                // Génération des cartes Premium Refondues (Orange & Arrondies)
                 boxes.forEach(box => {
                     const card = document.createElement('div');
 
                     const isEpuise = box.quantite_dispo === 0;
-                    const cardOpacityClass = isEpuise ? 'opacity-50 grayscale pointer-events-none' : '';
+                    const cardOpacityClass = isEpuise ? 'opacity-60 grayscale-[50%]' : '';
                     const badgeText = isEpuise ? 'Épuisé' : box.quantite_dispo + ' dispo';
-                    const badgeColor = isEpuise ? 'bg-slate-200 text-slate-500' : 'bg-slate-100 text-slate-700';
+                    const badgeColor = isEpuise ? 'bg-slate-100 text-slate-500 font-bold' : 'bg-orange-100 text-orange-600 font-bold border border-orange-200/50';
                     const buttonState = isEpuise ? 'disabled' : '';
-                    const buttonStyle = isEpuise ? 'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none' : 'bg-black text-white hover:bg-slate-900 hover:shadow-lg focus:ring-2 focus:ring-black';
-                    const buttonText = isEpuise ? 'Stock épuisé' : 'Réserver';
+                    const buttonStyle = isEpuise ? 'bg-slate-100 text-slate-400 cursor-not-allowed shadow-none border border-slate-200' : 'bg-orange-500 text-white shadow-lg shadow-orange-500/30 hover:bg-orange-600 hover:-translate-y-1 focus:ring-2 focus:ring-orange-500 focus:ring-offset-2';
+                    const buttonText = isEpuise ? 'Stock épuisé' : 'Réserver ce panier';
                     const onClickAction = isEpuise ? '' : 'onclick="reserverPanier(' + box.id + ')"';
 
-                    card.className = `bg-white border border-slate-200 rounded-2xl shadow-sm transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-xl hover:border-slate-300 flex flex-col justify-between overflow-hidden group ${cardOpacityClass}`;
+                    card.className = `bg-white border border-slate-100 rounded-3xl shadow-sm transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-xl hover:border-orange-200 flex flex-col justify-between overflow-hidden group ${cardOpacityClass}`;
 
                     card.innerHTML = `
-                        <div class="p-6 flex-grow border-b border-slate-100">
+                        <div class="p-7 flex-grow flex flex-col">
                             <!-- Titre et Badge -->
-                            <div class="flex justify-between items-start mb-4">
-                                <h3 class="text-xl font-bold tracking-tight text-black line-clamp-2 pr-4 leading-tight">${box.titre}</h3>
-                                <span class="${badgeColor} text-xs font-bold px-3 py-1.5 rounded-full shadow-sm border border-slate-200/60 whitespace-nowrap">
+                            <div class="flex justify-between items-start mb-3 gap-2">
+                                <h3 class="text-xl font-extrabold tracking-tight text-slate-900 line-clamp-2 leading-tight">${box.titre}</h3>
+                                <span class="${badgeColor} text-xs px-3 py-1.5 rounded-full shadow-sm whitespace-nowrap flex items-center">
                                     ${badgeText}
                                 </span>
                             </div>
                             
                             <!-- Sous-titre : Magasin -->
-                            <p class="text-sm font-semibold text-slate-500 mb-8">
-                                Magasin #${box.store_id}
-                            </p>
+                            <div class="flex items-center gap-2 mb-8">
+                                <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                                <p class="text-sm font-bold text-slate-500">
+                                    Magasin #${box.store_id}
+                                </p>
+                            </div>
                             
                             <!-- Prix -->
-                            <div class="flex items-baseline gap-3 mt-auto">
-                                <span class="text-3xl font-extrabold tracking-tighter text-black">${box.prix_reduit} FCFA</span>
-                                <span class="text-sm font-bold text-slate-400 line-through decoration-2 decoration-slate-500">${box.prix_original} FCFA</span>
+                            <div class="flex items-baseline justify-between mt-auto px-4 py-4 bg-slate-50 rounded-2xl border border-slate-100">
+                                <div class="flex items-baseline gap-2">
+                                    <span class="text-3xl font-black tracking-tighter text-orange-500">${box.prix_reduit}<span class="text-lg font-bold ml-1">FCFA</span></span>
+                                </div>
+                                <span class="text-sm font-bold text-slate-400 line-through decoration-2 decoration-slate-400/50">${box.prix_original}</span>
                             </div>
                         </div>
                         
                         <!-- CTA -->
-                        <div class="p-5">
+                        <div class="px-7 pb-7 pt-2">
                             <button ${onClickAction} ${buttonState}
-                                class="w-full ${buttonStyle} font-semibold py-3.5 px-4 rounded-xl text-sm transition-all duration-300 ease-in-out">
+                                class="w-full ${buttonStyle} font-bold py-4 px-4 rounded-full text-base transition-all duration-300 ease-in-out">
                                 ${buttonText}
                             </button>
                         </div>
