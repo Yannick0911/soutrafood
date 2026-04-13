@@ -300,6 +300,71 @@
         </div>
     </div>
 
+    <!-- Modale de Paiement Mobile Money -->
+    <div id="payment-modal"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm hidden transition-opacity">
+        <div class="bg-white rounded-[2rem] shadow-2xl w-full max-w-md overflow-hidden relative">
+            <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+                <h2 class="text-xl font-extrabold text-slate-900">Paiement Sécurisé</h2>
+                <button onclick="toggleModal('payment-modal')"
+                    class="w-10 h-10 flex items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:text-slate-900 hover:bg-slate-200 transition-colors">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="p-8">
+                <p class="text-slate-500 font-medium mb-5 text-center">Montant à régler : <span id="payment-amount"
+                        class="text-2xl font-black text-slate-900 ml-1">0 FCFA</span></p>
+
+                <form id="payment-form" class="space-y-6" onsubmit="processPayment(event)">
+                    <div class="grid grid-cols-2 gap-4 mb-2">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="payment_method" value="wave" class="peer sr-only" checked>
+                            <div
+                                class="rounded-2xl border-2 border-slate-100 p-4 text-center hover:bg-slate-50 peer-checked:border-[#1CCEF4] peer-checked:bg-[#1CCEF4]/10 transition-all shadow-sm">
+                                <div
+                                    class="w-10 h-10 rounded-full bg-[#1CCEF4] mx-auto mb-3 flex items-center justify-center shadow-inner">
+                                    <span class="text-white font-black text-sm">W</span>
+                                </div>
+                                <span class="font-bold text-slate-700 text-sm">Wave</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="payment_method" value="orange" class="peer sr-only">
+                            <div
+                                class="rounded-2xl border-2 border-slate-100 p-4 text-center hover:bg-slate-50 peer-checked:border-[#F16E00] peer-checked:bg-[#F16E00]/10 transition-all shadow-sm">
+                                <div
+                                    class="w-10 h-10 rounded-full bg-[#F16E00] mx-auto mb-3 flex items-center justify-center shadow-inner">
+                                    <span class="text-white font-black text-sm">O</span>
+                                </div>
+                                <span class="font-bold text-slate-700 text-sm">Orange Money</span>
+                            </div>
+                        </label>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1.5">Numéro de facturation</label>
+                        <input type="tel" required placeholder="Ex: 0707070707"
+                            class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-900 focus:border-slate-900 outline-none transition-colors">
+                    </div>
+                    <button type="submit" id="btn-submit-payment"
+                        class="w-full bg-slate-900 text-white font-bold py-4 px-4 rounded-full shadow-lg hover:bg-slate-800 hover:-translate-y-0.5 transition-all mt-6 flex items-center justify-center">
+                        <span id="payment-btn-text">Payer et Valider</span>
+                        <svg id="payment-spinner" class="animate-spin ml-3 h-5 w-5 text-white hidden"
+                            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
+                            </circle>
+                            <path class="opacity-75" fill="currentColor"
+                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                            </path>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <!-- Logique JavaScript -->
     <script>
         // Fonctions de modales globales
@@ -440,7 +505,7 @@
                     const buttonState = isEpuise ? 'disabled' : '';
                     const buttonStyle = isEpuise ? 'bg-slate-100 text-slate-400 cursor-not-allowed shadow-none border border-slate-200' : 'bg-orange-500 text-white shadow-lg shadow-orange-500/30 hover:bg-orange-600 hover:-translate-y-1 focus:ring-2 focus:ring-orange-500 focus:ring-offset-2';
                     const buttonText = isEpuise ? 'Stock épuisé' : 'Réserver ce panier';
-                    const onClickAction = isEpuise ? '' : 'onclick="reserverPanier(' + box.id + ')"';
+                    const onClickAction = isEpuise ? '' : 'onclick="openPaymentModal(' + box.id + ', ' + box.prix_reduit + ')"';
 
                     card.className = `bg-white border border-slate-100 rounded-3xl shadow-sm transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-xl hover:border-orange-200 flex flex-col justify-between overflow-hidden group ${cardOpacityClass}`;
 
@@ -498,7 +563,56 @@
             }
         });
 
-        // Fonction globale appelée au clic sur le bouton "Réserver"
+        let currentPaymentBoxId = null;
+
+        function openPaymentModal(boxId, prix) {
+            // Vérification de la session en amont du paiement
+            const userId = localStorage.getItem('soutrafood_user_id');
+            if (!userId) {
+                alert("Veuillez vous inscrire ou vous connecter pour réserver ce panier.");
+                toggleAuthModal();
+                return;
+            }
+
+            currentPaymentBoxId = boxId;
+            document.getElementById('payment-amount').textContent = prix + " FCFA";
+
+            // Réinitialisation du formulaire et design du bouton
+            document.getElementById('payment-form').reset();
+            const btnSubmit = document.getElementById('btn-submit-payment');
+            const btnText = document.getElementById('payment-btn-text');
+            const spinner = document.getElementById('payment-spinner');
+
+            btnSubmit.classList.remove('opacity-70', 'cursor-not-allowed');
+            btnSubmit.disabled = false;
+            btnText.textContent = "Payer et Valider";
+            spinner.classList.add('hidden');
+
+            toggleModal('payment-modal');
+        }
+
+        function processPayment(event) {
+            event.preventDefault();
+
+            const btnSubmit = document.getElementById('btn-submit-payment');
+            const btnText = document.getElementById('payment-btn-text');
+            const spinner = document.getElementById('payment-spinner');
+
+            // Design de l'état de chargement
+            btnSubmit.disabled = true;
+            btnSubmit.classList.add('opacity-70', 'cursor-not-allowed');
+            btnText.textContent = "Connexion à l'opérateur en cours...";
+            spinner.classList.remove('hidden');
+
+            // Simulation du délai de traitement du réseau mobile (2 secondes)
+            setTimeout(() => {
+                toggleModal('payment-modal');
+                // Paiement approuvé : on lance réellement la réservation au backend !
+                reserverPanier(currentPaymentBoxId);
+            }, 2000);
+        }
+
+        // Fonction globale appelée à la suite du paiement Mobile Money
         async function reserverPanier(boxId) {
             const userId = localStorage.getItem('soutrafood_user_id');
             if (!userId) {
