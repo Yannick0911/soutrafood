@@ -4,6 +4,7 @@ import string
 from fastapi import FastAPI, Depends, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
+from passlib.context import CryptContext
 
 # Importation du moteur de base de données et de la classe de base des modèles
 from database import engine, get_db
@@ -26,6 +27,11 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
+def get_password_hash(password):
+    return pwd_context.hash(password)
 
 # Route racine (Root endpoint)
 # Permet de vérifier rapidement que le serveur est bien démarré et fonctionnel
@@ -91,7 +97,7 @@ def create_user(user: UserCreate, db: Session = Depends(get_db)):
     db_user = User(
         nom_complet=user_data["nom_complet"],
         telephone=user_data["telephone"],
-        mot_de_passe_hash=user_data["mot_de_passe"]
+        mot_de_passe_hash=get_password_hash(user_data["mot_de_passe"])
     )
     db.add(db_user)
     db.commit()
