@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoutraFood Business - Espace Partenaire</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Texture à points fins, minimaliste et Startup */
+        .bg-dots {
+            background-image: radial-gradient(#e2e8f0 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
+        }
+
+        /* Scrollbar subtile pour le conteneur des paniers */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent; 
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+    </style>
+</head>
+
+<body class="bg-white bg-dots text-slate-900 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- En-tête : Verre dépoli -->
+    <header class="sticky top-0 z-20 backdrop-blur-md bg-white/80 border-b border-slate-200">
+        <div class="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
+            <h1 class="text-2xl font-extrabold tracking-tighter text-black">
+                SoutraFood Business.
+            </h1>
+            <div class="text-xs font-semibold px-3 py-1.5 bg-black text-white rounded-lg shadow-sm tracking-wide">
+                Espace Partenaire
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenu Principal Grid (1 col mobile, 2 cols PC) -->
+    <main class="flex-grow max-w-6xl mx-auto w-full px-6 py-12 grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+        
+        <!-- Section Gauche : Création d'un panier -->
+        <section>
+            <div class="mb-8">
+                <h2 class="text-3xl font-extrabold tracking-tight text-black mb-2">
+                    Nouveau Panier
+                </h2>
+                <p class="text-slate-500 text-sm leading-relaxed max-w-md">
+                    Publiez vos invendus du jour. Attirez de nouveaux clients et valorisez vos plats tout en luttant contre le gaspillage.
+                </p>
+            </div>
+            
+            <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 sm:p-8 transition-all hover:shadow-md hover:border-slate-300">
+                <form id="form-create-box" class="space-y-6">
+                    
+                    <!-- Titre -->
+                    <div>
+                        <label for="titre" class="block text-sm font-semibold text-slate-700 mb-2">Titre du panier</label>
+                        <input type="text" id="titre" required placeholder="ex: Panier surprise - Pâtisseries" 
+                            class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-black focus:border-black outline-none transition-colors text-slate-900 placeholder:text-slate-400 shadow-sm">
+                    </div>
+                    
+                    <!-- Prix -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div>
+                            <label for="prix_original" class="block text-sm font-semibold text-slate-700 mb-2">Prix original (FCFA)</label>
+                            <input type="number" id="prix_original" required min="1" placeholder="ex: 5000"
+                                class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-black focus:border-black outline-none transition-colors text-slate-900 placeholder:text-slate-400 shadow-sm">
+                        </div>
+                        <div>
+                            <label for="prix_reduit" class="block text-sm font-semibold text-slate-700 mb-2">Prix réduit (FCFA)</label>
+                            <input type="number" id="prix_reduit" required min="1" placeholder="ex: 2000"
+                                class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-black focus:border-black outline-none transition-colors text-slate-900 placeholder:text-slate-400 shadow-sm">
+                        </div>
+                    </div>
+
+                    <!-- Quantité et Heure -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 border-b border-slate-100 pb-6">
+                        <div>
+                            <label for="quantite_dispo" class="block text-sm font-semibold text-slate-700 mb-2">Quantité disponible</label>
+                            <input type="number" id="quantite_dispo" required min="1" placeholder="ex: 5"
+                                class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-black focus:border-black outline-none transition-colors text-slate-900 placeholder:text-slate-400 shadow-sm">
+                        </div>
+                        <div>
+                            <label for="heure_recuperation" class="block text-sm font-semibold text-slate-700 mb-2">Heure de retrait</label>
+                            <input type="text" id="heure_recuperation" required placeholder="ex: 18h30 - 20h00"
+                                class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-black focus:border-black outline-none transition-colors text-slate-900 placeholder:text-slate-400 shadow-sm">
+                        </div>
+                    </div>
+
+                    <!-- Bouton Submit -->
+                    <button type="submit" 
+                        class="w-full bg-black text-white font-bold py-4 px-4 rounded-xl hover:bg-slate-900 transition-all duration-300 shadow-md flex justify-center items-center gap-2 group">
+                        <span>Publier le panier</span>
+                        <svg class="w-5 h-5 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                        </svg>
+                    </button>
+                    
+                </form>
+            </div>
+        </section>
+
+        <!-- Section Droite : Liste des paniers actifs -->
+        <section class="flex flex-col h-full">
+            <div class="mb-8 flex justify-between items-end">
+                <div>
+                    <h2 class="text-3xl font-extrabold tracking-tight text-black mb-2">
+                        Mes Paniers Actifs
+                    </h2>
+                    <p class="text-slate-500 text-sm">
+                        Historique et suivi en temps réel de votre vitrine.
+                    </p>
+                </div>
+                
+                <button onclick="loadMyBoxes()" class="text-sm font-semibold text-slate-500 hover:text-black transition-colors flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-slate-100" title="Actualiser">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Conteneur défilant pour les paniers -->
+            <div id="my-boxes-container" class="space-y-4 max-h-[600px] overflow-y-auto pr-3 custom-scrollbar flex-1 pb-4">
+                <!-- Les cartes seront injectées ici par JavaScript -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Pied de page -->
+    <footer class="bg-white/80 backdrop-blur-sm border-t border-slate-200 mt-auto">
+        <div class="max-w-6xl mx-auto px-6 py-6 text-center flex items-center justify-between">
+            <p class="text-sm text-slate-500 font-medium">&copy; 2026 SoutraFood Business</p>
+            <p class="text-sm text-slate-400">Pour les commerçants engagés</p>
+        </div>
+    </footer>
+
+    <!-- Logique Métier JavaScript -->
+    <script>
+        // Simulation d'une identité de magasin connecté (Mvp)
+        const STORE_ID = 1;
+
+        const boxesContainer = document.getElementById('my-boxes-container');
+        const formCreateBox = document.getElementById('form-create-box');
+
+        // Charger les paniers dès l'ouverture de la page
+        document.addEventListener('DOMContentLoaded', loadMyBoxes);
+
+        /**
+         * Fonction pour récupérer les paniers depuis l'API et les afficher
+         */
+        async function loadMyBoxes() {
+            try {
+                // Animation de chargement
+                boxesContainer.innerHTML = '<div class="text-center py-10 text-slate-400 text-sm font-semibold animate-pulse">Synchronisation des paniers...</div>';
+
+                const response = await fetch('http://127.0.0.1:8000/boxes/');
+                if (!response.ok) throw new Error("Erreur serveur API");
+                
+                const allBoxes = await response.json();
+                
+                // Filtrer pour ne garder que ceux qui appartiennent au STORE_ID local
+                const myBoxes = allBoxes.filter(box => box.store_id === STORE_ID);
+
+                // Trier par ID décroissant pour voir les créations les plus récentes en haut
+                myBoxes.sort((a, b) => b.id - a.id);
+
+                boxesContainer.innerHTML = ''; // Nettoyage du conteneur
+
+                if (myBoxes.length === 0) {
+                    boxesContainer.innerHTML = `
+                        <div class="bg-slate-50 border border-transparent rounded-2xl p-8 text-center flex flex-col items-center">
+                            <span class="text-3xl mb-3">📦</span>
+                            <p class="text-slate-600 font-medium">Votre vitrine est vide</p>
+                            <span class="text-slate-400 text-sm mt-1">Créez votre premier panier avec le formulaire de gauche.</span>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Affichage dynamique des cartes
+                myBoxes.forEach(box => {
+                    const boxCard = document.createElement('div');
+                    
+                    const isEpuise = box.quantite_dispo <= 0;
+                    const statusClass = isEpuise ? 'bg-slate-100 text-slate-500 border border-slate-200 shadow-none' : 'bg-black text-white shadow-sm';
+                    const statusText = isEpuise ? 'Épuisé' : box.quantite_dispo + ' x dispo';
+                    const cardOpacityClass = isEpuise ? 'opacity-60 grayscale-[50%]' : '';
+
+                    boxCard.className = `bg-white border border-slate-200 rounded-xl p-5 flex items-center justify-between transition-all hover:border-slate-300 hover:shadow-sm ${cardOpacityClass}`;
+                    boxCard.innerHTML = `
+                        <div class="pr-4 flex-1">
+                            <h3 class="font-extrabold text-black text-lg truncate mb-1">${box.titre}</h3>
+                            <div class="flex items-center gap-3 text-sm">
+                                <span class="font-bold text-black">${box.prix_reduit} FCFA</span>
+                                <span class="text-slate-400 font-semibold line-through decoration-slate-300">${box.prix_original} FCFA</span>
+                                <span class="text-slate-300">•</span>
+                                <span class="text-slate-500 font-medium">${box.heure_recuperation}</span>
+                            </div>
+                        </div>
+                        <div class="shrink-0 text-xs font-bold px-3 py-1.5 rounded-lg ${statusClass} tracking-wide">
+                            ${statusText}
+                        </div>
+                    `;
+                    boxesContainer.appendChild(boxCard);
+                });
+
+            } catch (error) {
+                console.error("Impossible de récupérer les paniers:", error);
+                boxesContainer.innerHTML = `
+                    <div class="bg-red-50 text-red-600 border border-red-100 rounded-xl p-5 text-sm font-semibold flex items-center gap-3">
+                        <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                        </svg>
+                        Impossible de se connecter au serveur SoutraFood.
+                    </div>
+                `;
+            }
+        }
+
+        /**
+         * Gestion de l'événement de soumission du formulaire de création de panier
+         */
+        formCreateBox.addEventListener('submit', async function createBox(event) {
+            // Empêche le comportement par défaut (rechargement de la page)
+            event.preventDefault();
+
+            const btnSubmit = formCreateBox.querySelector('button[type="submit"]');
+            const originalContent = btnSubmit.innerHTML;
+            
+            // État de chargement du bouton
+            btnSubmit.innerHTML = 'Publication en cours...';
+            btnSubmit.disabled = true;
+            btnSubmit.classList.add('opacity-80', 'cursor-not-allowed');
+
+            // Construction du JSON selon le schéma BoxCreate de FastAPI
+            const payload = {
+                store_id: STORE_ID,
+                titre: document.getElementById('titre').value.trim(),
+                prix_original: parseInt(document.getElementById('prix_original').value, 10),
+                prix_reduit: parseInt(document.getElementById('prix_reduit').value, 10),
+                quantite_dispo: parseInt(document.getElementById('quantite_dispo').value, 10),
+                heure_recuperation: document.getElementById('heure_recuperation').value.trim()
+            };
+
+            try {
+                const response = await fetch('http://127.0.0.1:8000/boxes/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error("Erreur API lors de la création du panier.");
+                }
+
+                // Alerte de succès native
+                alert("✨ Panier publié avec succès sur SoutraFood !");
+                
+                // Réinitialise tous les champs du formulaire
+                formCreateBox.reset();
+                
+                // Rafraîchit la liste des paniers côté droit sans recharger la page
+                await loadMyBoxes();
+
+            } catch (error) {
+                console.error("Erreur création panier:", error);
+                alert("Erreur technique : Le panier n'a pas pu être publié. Vérifiez que l'API est lancée.");
+            } finally {
+                // Restauration de l'état du formulaire
+                btnSubmit.innerHTML = originalContent;
+                btnSubmit.disabled = false;
+                btnSubmit.classList.remove('opacity-80', 'cursor-not-allowed');
+            }
+        });
+
+    </script>
+</body>
+</html>
