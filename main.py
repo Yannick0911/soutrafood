@@ -10,7 +10,7 @@ from pydantic import BaseModel
 # Importation du moteur de base de données et de la classe de base des modèles
 from database import engine, get_db
 from models import Base, Store, Box, User, Order
-from schemas import StoreCreate, StoreResponse, BoxCreate, BoxResponse, UserCreate, UserResponse, OrderCreate, OrderResponse
+from schemas import StoreCreate, StoreResponse, BoxCreate, BoxResponse, UserCreate, UserResponse, OrderCreate, OrderResponse, OrderRate
 
 # Création de toutes les tables dans la base de données au démarrage
 # Si les tables existent déjà, SQLAlchemy s'assure de ne pas les écraser
@@ -182,4 +182,17 @@ def create_order(order: OrderCreate, db: Session = Depends(get_db)):
 def get_orders(db: Session = Depends(get_db)):
     """Liste l'historique complet de toutes les commandes passées."""
     return db.query(Order).all()
+
+
+@app.post("/orders/{order_id}/rate", response_model=OrderResponse)
+def rate_order(order_id: int, order_rate: OrderRate, db: Session = Depends(get_db)):
+    """Permet d'ajouter ou mettre à jour la note d'une commande."""
+    order = db.query(Order).filter(Order.id == order_id).first()
+    if not order:
+        raise HTTPException(status_code=404, detail="Commande introuvable")
+    
+    order.note = order_rate.note
+    db.commit()
+    db.refresh(order)
+    return order
 

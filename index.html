@@ -1,10 +1,13 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="scroll-smooth">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SoutraFood - Paniers Magiques</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -18,7 +21,7 @@
 
 <!-- Body : Blanc pur avec la texture subtle -->
 
-<body class="bg-slate-50 bg-dots text-slate-900 font-sans antialiased min-h-screen flex flex-col">
+<body class="bg-slate-50 bg-dots text-slate-900 font-['Poppins'] antialiased min-h-screen flex flex-col">
 
     <!-- En-tête : Verre dépoli avec Navigation -->
     <header
@@ -78,13 +81,31 @@
     <!-- Contenu Principal -->
     <main id="paniers" class="flex-grow max-w-6xl mx-auto px-6 py-16 w-full scroll-mt-20">
         <!-- Titre de Page -->
-        <div class="mb-10 text-center sm:text-left">
+        <div class="mb-8 text-center sm:text-left">
             <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-black mb-2">
                 Paniers d'aujourd'hui
             </h2>
             <p class="text-slate-500 text-sm sm:text-base max-w-2xl">
                 Sauvez des repas de qualité autour de vous et luttez contre le gaspillage à des prix imbattables.
             </p>
+        </div>
+
+        <!-- Système de Tags / Filtres Visuels -->
+        <div class="flex overflow-x-auto pb-4 mb-8 gap-3 no-scrollbar snap-x cursor-grab active:cursor-grabbing">
+            <button
+                class="snap-start whitespace-nowrap px-5 py-2.5 rounded-full text-sm font-bold bg-orange-500 text-white shadow-md shadow-orange-500/20 transition-all">Tous</button>
+            <button
+                class="snap-start whitespace-nowrap px-5 py-2.5 rounded-full text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all border border-slate-200/50">🥐
+                Viennoiseries</button>
+            <button
+                class="snap-start whitespace-nowrap px-5 py-2.5 rounded-full text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all border border-slate-200/50">🍲
+                Plats Chauds</button>
+            <button
+                class="snap-start whitespace-nowrap px-5 py-2.5 rounded-full text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all border border-slate-200/50">🛍️
+                Supermarchés</button>
+            <button
+                class="snap-start whitespace-nowrap px-5 py-2.5 rounded-full text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all border border-slate-200/50">🌱
+                Végétarien</button>
         </div>
 
         <!-- Conteneur Dynamique pour les "Boxes" -->
@@ -348,6 +369,12 @@
                         <input type="tel" required placeholder="Ex: 0707070707"
                             class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-900 focus:border-slate-900 outline-none transition-colors">
                     </div>
+                    <div
+                        class="bg-orange-50 border border-orange-200 rounded-xl p-4 text-sm font-medium text-orange-800 flex items-start gap-3">
+                        <span class="text-xl leading-none">⚠️</span>
+                        <p>Attention : Le contenu exact de ce panier dépendra des invendus du jour du commerçant. C'est
+                            le principe du panier surprise !</p>
+                    </div>
                     <button type="submit" id="btn-submit-payment"
                         class="w-full bg-slate-900 text-white font-bold py-4 px-4 rounded-full shadow-lg hover:bg-slate-800 hover:-translate-y-0.5 transition-all mt-6 flex items-center justify-center">
                         <span id="payment-btn-text">Payer et Valider</span>
@@ -365,6 +392,45 @@
         </div>
     </div>
 
+    <!-- Modale "Commande Validée" -->
+    <div id="success-modal"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm hidden transition-opacity">
+        <div
+            class="bg-white rounded-[2rem] shadow-2xl w-full max-w-md overflow-hidden relative text-center max-h-[90vh] overflow-y-auto">
+            <div class="p-6">
+                <div
+                    class="w-16 h-16 bg-green-100 text-green-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-black text-slate-900 mb-2">Commande Validée !</h2>
+                <p class="text-slate-500 font-medium text-sm mb-6">Félicitations pour votre action anti-gaspi.</p>
+
+                <div class="bg-slate-50 border border-slate-100 rounded-2xl p-4 mb-4">
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=SoutraFood" alt="QR Code"
+                        class="mx-auto mb-2 rounded-xl shadow-sm mix-blend-multiply w-20 h-20">
+                    <p class="text-xs text-slate-400 font-bold uppercase tracking-wider mb-1">Code de Retrait</p>
+                    <p id="success-secret-code" class="text-4xl font-black text-orange-500 tracking-widest">XXXXXX</p>
+                </div>
+
+                <div class="text-left text-sm text-slate-600 font-medium space-y-3 mb-8 bg-orange-50/50 p-4 rounded-xl">
+                    <p class="flex items-start gap-2"><span class="font-bold text-orange-500 mt-0.5">1.</span>
+                        Rendez-vous au magasin avant l'heure de fermeture.</p>
+                    <p class="flex items-start gap-2"><span class="font-bold text-orange-500 mt-0.5">2.</span> Présentez
+                        ce code QR ou le code secret au gérant.</p>
+                    <p class="flex items-start gap-2"><span class="font-bold text-orange-500 mt-0.5">3.</span>
+                        Régalez-vous et merci pour la planète !</p>
+                </div>
+
+                <button onclick="closeSuccessModal()"
+                    class="w-full bg-slate-900 text-white font-bold py-4 px-4 rounded-full shadow-lg hover:bg-slate-800 transition-all">
+                    Retour aux paniers
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Logique JavaScript -->
     <script>
         // Fonctions de modales globales
@@ -374,6 +440,10 @@
         }
         function toggleAuthModal() {
             toggleModal('auth-modal');
+        }
+        function closeSuccessModal() {
+            toggleModal('success-modal');
+            window.location.reload();
         }
         document.addEventListener('DOMContentLoaded', async () => {
             const container = document.getElementById('boxes-container');
@@ -419,7 +489,7 @@
             const currentUserId = localStorage.getItem('soutrafood_user_id');
             if (currentUserId) {
                 btnAuth.textContent = 'Mon Profil';
-                btnAuth.onclick = handleLogout;
+                btnAuth.onclick = () => window.location.href = 'profile.html';
             } else {
                 btnAuth.onclick = toggleAuthModal;
             }
@@ -535,7 +605,10 @@
                                 <div class="flex items-baseline gap-2">
                                     <span class="text-3xl font-black tracking-tighter text-orange-500">${box.prix_reduit}<span class="text-lg font-bold ml-1">FCFA</span></span>
                                 </div>
-                                <span class="text-sm font-bold text-slate-400 line-through decoration-2 decoration-slate-400/50">${box.prix_original}</span>
+                                <span class="relative text-sm font-bold text-slate-400">
+                                    ${box.prix_original}
+                                    <span class="absolute left-0 top-1/2 w-full h-[2px] bg-orange-500 -translate-y-1/2"></span>
+                                </span>
                             </div>
                         </div>
                         
@@ -641,11 +714,9 @@
                 // Récupération de la commande confirmée
                 const resultat = await response.json();
 
-                // Affichage du précieux code secret de validation
-                alert(`🎉 Réservation confirmée !\n\nL'achat est validé. Votre code secret à présenter au magasin pour récupérer votre commande est : ${resultat.code_validation}`);
-
-                // Rafraîchissement de la page. Le fetch() se relancera et les stocks actualisés seront rapatriés
-                window.location.reload();
+                // Affichage du précieux code secret de validation dans la Success Modal
+                document.getElementById('success-secret-code').textContent = resultat.code_validation;
+                toggleModal('success-modal');
 
             } catch (error) {
                 console.error("Erreur de réservation:", error);

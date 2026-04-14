@@ -87,6 +87,11 @@ class OrderCreate(BaseModel):
     box_id: int
 
 
+class OrderRate(BaseModel):
+    """Schéma pour la notation d'une commande."""
+    note: int
+
+
 class OrderResponse(BaseModel):
     """Schéma de réponse renvoyant tous les détails générés (date, statut, code secret...)."""
     id: int
@@ -95,5 +100,6 @@ class OrderResponse(BaseModel):
     date_commande: datetime
     statut: str
     code_validation: str
+    note: Optional[int] = None
 
     model_config = ConfigDict(from_attributes=True)

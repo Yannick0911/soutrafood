@@ -63,6 +63,7 @@ class Order(Base):
     date_commande: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     statut: Mapped[str] = mapped_column(String, default="en_attente")
     code_validation: Mapped[str] = mapped_column(String(6), index=True)
+    note: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
 
     # Relation : Une commande appartient à un utilisateur
     user: Mapped["User"] = relationship("User", back_populates="orders")
