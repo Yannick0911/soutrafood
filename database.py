@@ -2,7 +2,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
 # URL de connexion à la base de données SQLite pour l'environnement de développement local
-SQLALCHEMY_DATABASE_URL = "sqlite:///./soutrafood.db"
+SQLALCHEMY_DATABASE_URL = "sqlite:///./soutrafood_v2.db"
 
 # Création du moteur de base de données (engine)
 # L'argument connect_args={"check_same_thread": False} est obligatoire pour utiliser SQLite 

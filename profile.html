@@ -42,7 +42,7 @@
 
     <!-- Contenu Principal -->
     <main class="flex-grow max-w-4xl mx-auto px-6 py-12 w-full">
-        <div class="mb-6">
+        <div class="mb-6 flex items-center justify-between">
             <a href="index.html"
                 class="inline-flex items-center gap-2 text-slate-500 hover:text-orange-500 transition-colors font-bold text-sm bg-white border border-slate-200 px-4 py-2 rounded-full shadow-sm w-fit">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -51,10 +51,22 @@
                 </svg>
                 Retour aux paniers
             </a>
+            <button onclick="toggleModal('create-meal-modal')" class="hidden sm:flex items-center gap-2 bg-orange-50 text-orange-600 font-bold border border-orange-200 px-4 py-2 rounded-full hover:bg-orange-100 transition-all shadow-sm text-sm">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                Partager un repas
+            </button>
         </div>
+        <button onclick="toggleModal('create-meal-modal')" class="sm:hidden w-full flex justify-center items-center gap-2 bg-orange-50 text-orange-600 font-bold border border-orange-200 px-6 py-3 mb-6 rounded-full hover:bg-orange-100 transition-all shadow-sm">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            Partager un repas
+        </button>
         <div class="mb-10 text-center sm:text-left">
             <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-black mb-2">
-                Bonjour, <span id="user-name" class="text-orange-500">...</span> 👋
+                Bonjour, <span id="user-name" class="text-orange-500">...</span> <svg class="w-8 h-8 sm:w-10 sm:h-10 inline-block text-yellow-500 -mt-2" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/><path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
             </h2>
             <p class="text-slate-500 text-sm sm:text-base">Voici le résumé de votre impact positif et de vos commandes
                 passées.</p>
@@ -62,7 +74,7 @@
 
         <!-- Section 1 : Mon Impact -->
         <div class="bg-white rounded-[2rem] border border-slate-200 shadow-sm p-8 mb-12">
-            <h3 class="text-xl font-extrabold text-slate-900 mb-6">Mon Impact Anti-Gaspi 🌍</h3>
+            <h3 class="text-xl font-extrabold text-slate-900 mb-6 flex items-center gap-2">Mon Impact Anti-Gaspi <svg class="w-6 h-6 text-orange-500" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <!-- Compteur FCFA Économisés -->
                 <div class="bg-orange-50 border border-orange-100 rounded-2xl p-6 flex items-center gap-4">
@@ -114,24 +126,286 @@
                 </div>
             </div>
         </div>
+
+        <!-- Section 3 : Mes dons en cours -->
+        <div class="mt-12">
+            <h3 class="text-xl font-extrabold text-slate-900 mb-6 flex items-center gap-2">
+                <svg class="w-6 h-6 text-orange-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                </svg>
+                Mes dons en cours
+            </h3>
+
+            <div id="my-meals-container" class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <!-- Les cartes de dons seront injectées ici -->
+            </div>
+        </div>
     </main>
 
+    <!-- Modales Globales -->
+    <div id="custom-alert-modal"
+        class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm hidden transition-opacity">
+        <div class="bg-white rounded-[2rem] shadow-2xl w-full max-w-sm overflow-hidden relative text-center">
+            <div class="p-8">
+                <div
+                    class="w-16 h-16 bg-orange-100 text-orange-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <h3 id="alert-title" class="text-xl font-extrabold text-slate-900 mb-2">Information</h3>
+                <p id="alert-message" class="text-slate-500 font-medium text-sm mb-8">Message</p>
+                <button onclick="toggleModal('custom-alert-modal')"
+                    class="w-full bg-orange-500 text-white font-bold py-3.5 px-4 rounded-full shadow-lg hover:bg-orange-600 transition-all">
+                    OK
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="custom-confirm-modal"
+        class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm hidden transition-opacity">
+        <div class="bg-white rounded-[2rem] shadow-2xl w-full max-w-sm overflow-hidden relative text-center">
+            <div class="p-8">
+                <div
+                    class="w-16 h-16 bg-slate-100 text-slate-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <h3 id="confirm-title" class="text-xl font-extrabold text-slate-900 mb-2">Confirmation</h3>
+                <p id="confirm-message" class="text-slate-500 font-medium text-sm mb-8">Voulez-vous continuer ?</p>
+                <div class="flex gap-3">
+                    <button onclick="toggleModal('custom-confirm-modal')"
+                        class="w-1/2 bg-slate-100 text-slate-700 font-bold py-3 px-4 rounded-full hover:bg-slate-200 transition-all">
+                        Annuler
+                    </button>
+                    <button id="btn-confirm-action"
+                        class="w-1/2 bg-slate-900 text-white font-bold py-3 px-4 rounded-full shadow-lg hover:bg-slate-800 transition-all">
+                        Confirmer
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale QR Code -->
+    <div id="qr-view-modal"
+        class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm hidden transition-opacity">
+        <div class="bg-white rounded-[2rem] shadow-2xl w-full max-w-sm overflow-hidden relative text-center">
+            <div class="p-8">
+                <div class="bg-slate-50 border border-slate-100 rounded-2xl p-4 mb-4">
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=SoutraFood" alt="QR Code"
+                        class="mx-auto mb-2 rounded-xl shadow-sm mix-blend-multiply w-32 h-32">
+                    <p class="text-xs text-slate-400 font-bold uppercase tracking-wider mb-1">Code de Retrait</p>
+                    <p id="qr-secret-code" class="text-4xl font-black text-orange-500 tracking-widest">XXXXXX</p>
+                </div>
+                <button onclick="toggleModal('qr-view-modal')"
+                    class="w-full bg-slate-900 text-white font-bold py-3.5 px-4 rounded-full shadow-lg hover:bg-slate-800 transition-all">
+                    Fermer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Création Plat Voisin -->
+    <div id="create-meal-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm hidden transition-opacity">
+        <div class="bg-white rounded-[2rem] shadow-2xl w-full max-w-md overflow-hidden relative max-h-[90vh] overflow-y-auto">
+            <div class="p-6 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white z-10">
+                <h2 class="text-xl font-extrabold text-slate-900">Partager un repas</h2>
+                <button onclick="toggleModal('create-meal-modal')" class="w-10 h-10 flex items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:text-slate-900 hover:bg-slate-200 transition-colors">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+            <div class="p-8">
+                <form id="create-meal-form" class="space-y-4" onsubmit="submitCommunityMeal(event)">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">Titre du plat</label>
+                        <input type="text" id="cm-titre" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">Photo (optionnel)</label>
+                        <input type="file" id="cm-photo" accept="image/*" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none text-sm">
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1">Quantité (parts)</label>
+                            <input type="number" id="cm-quantite" min="1" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1">Zone / Quartier</label>
+                            <input type="text" id="cm-zone" required placeholder="Visible par tous" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">Adresse exacte de retrait</label>
+                        <input type="text" id="cm-adresse_exacte" required placeholder="Cachée jusqu'à la réservation" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">Description</label>
+                        <textarea id="cm-desc" rows="3" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none"></textarea>
+                    </div>
+                    <button type="submit" id="btn-submit-cm" class="w-full bg-slate-900 text-white font-bold py-4 px-4 rounded-full hover:bg-slate-800 transition-all mt-4 flex justify-center items-center">
+                        <span id="cm-submit-text">Publier gratuitement</span>
+                        <svg id="cm-spinner" class="animate-spin ml-3 h-5 w-5 text-white hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <script>
-        // Protéger la page
-        const userId = localStorage.getItem('soutrafood_user_id');
-        if (!userId) {
-            window.location.href = 'index.html';
+        function toggleModal(id) {
+            const modal = document.getElementById(id);
+            if (modal) modal.classList.toggle('hidden');
         }
 
-        const btnLogout = document.getElementById('btn-logout');
-        if (btnLogout) {
-            btnLogout.addEventListener('click', () => {
-                localStorage.removeItem('soutrafood_user_id');
-                window.location.href = 'index.html';
+        function showSoutraAlert(title, message, onCloseCallback = null) {
+            document.getElementById('alert-title').textContent = title;
+            document.getElementById('alert-message').textContent = message;
+            
+            const modal = document.getElementById('custom-alert-modal');
+            const btnOk = modal.querySelector('button');
+            
+            // Nettoyer les anciens événements pour éviter les doublons
+            const newBtnOk = btnOk.cloneNode(true);
+            btnOk.parentNode.replaceChild(newBtnOk, btnOk);
+            
+            newBtnOk.addEventListener('click', () => {
+                toggleModal('custom-alert-modal');
+                if (onCloseCallback) onCloseCallback();
+            });
+            
+            modal.classList.remove('hidden');
+        }
+
+        function showSoutraConfirm(title, message, onConfirmCallback) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            const btnConfirm = document.getElementById('btn-confirm-action');
+
+            const newBtnConfirm = btnConfirm.cloneNode(true);
+            btnConfirm.parentNode.replaceChild(newBtnConfirm, btnConfirm);
+
+            newBtnConfirm.addEventListener('click', () => {
+                toggleModal('custom-confirm-modal');
+                if (onConfirmCallback) onConfirmCallback();
+            });
+
+            toggleModal('custom-confirm-modal');
+        }
+
+        function openQRModal(code) {
+            document.getElementById('qr-secret-code').textContent = code;
+            toggleModal('qr-view-modal');
+        }
+
+        async function compressImage(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = event => {
+                    const img = new Image();
+                    img.src = event.target.result;
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        const MAX_WIDTH = 800;
+                        let width = img.width;
+                        let height = img.height;
+                        
+                        if (width > MAX_WIDTH) {
+                            height *= MAX_WIDTH / width;
+                            width = MAX_WIDTH;
+                        }
+                        
+                        canvas.width = width;
+                        canvas.height = height;
+                        
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        
+                        const dataUrl = canvas.toDataURL('image/jpeg', 0.6);
+                        resolve(dataUrl);
+                    };
+                    img.onerror = error => reject(error);
+                };
+                reader.onerror = error => reject(error);
             });
         }
 
+        async function submitCommunityMeal(event) {
+            event.preventDefault();
+            const userId = localStorage.getItem('soutrafood_user_id');
+            if (!userId) {
+                showSoutraAlert("Attention", "Veuillez vous reconnecter.");
+                return;
+            }
+
+            const titre = document.getElementById('cm-titre').value;
+            const quantite = document.getElementById('cm-quantite').value;
+            const zone = document.getElementById('cm-zone').value;
+            const adresse_exacte = document.getElementById('cm-adresse_exacte').value;
+            const desc = document.getElementById('cm-desc').value;
+            const fileInput = document.getElementById('cm-photo');
+
+            let photoBase64 = null;
+            if (fileInput.files.length > 0) {
+                try {
+                    photoBase64 = await compressImage(fileInput.files[0]);
+                } catch (e) {
+                    showSoutraAlert("Erreur", "Impossible de compresser la photo.");
+                    return;
+                }
+            }
+
+            const payload = {
+                titre: titre,
+                quantite_dispo: parseInt(quantite),
+                zone: zone,
+                adresse_exacte: adresse_exacte,
+                description: desc,
+                photo_base64: photoBase64
+            };
+
+            const btnText = document.getElementById('cm-submit-text');
+            const spinner = document.getElementById('cm-spinner');
+            const btnSubmit = document.getElementById('btn-submit-cm');
+
+            btnSubmit.disabled = true;
+            btnText.textContent = "Publication...";
+            spinner.classList.remove('hidden');
+
+            try {
+                const response = await fetch(`http://127.0.0.1:8000/community-meals/?user_id=${userId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    const errData = await response.json();
+                    throw new Error(errData.detail || "Erreur de publication");
+                }
+
+                toggleModal('create-meal-modal');
+                document.getElementById('create-meal-form').reset();
+                showSoutraAlert("Succès", "Votre repas solidaire a été publié avec succès !", () => {
+                    window.location.reload();
+                });
+            } catch (error) {
+                showSoutraAlert("Erreur", error.message);
+            } finally {
+                btnSubmit.disabled = false;
+                btnText.textContent = "Publier gratuitement";
+                spinner.classList.add('hidden');
+            }
+        }
+
+
         document.addEventListener('DOMContentLoaded', async () => {
+            const userId = localStorage.getItem('soutrafood_user_id');
             try {
                 // Fetch User info
                 const usersResponse = await fetch('http://127.0.0.1:8000/users/');
@@ -163,7 +437,6 @@
                             <a href="index.html" class="inline-block bg-orange-100 text-orange-600 font-bold px-6 py-2.5 rounded-full hover:bg-orange-200 transition-colors">Explorer les paniers</a>
                         </div>
                     `;
-                    return;
                 }
 
                 let totalSaved = 0;
@@ -208,6 +481,7 @@
                                 <span class="text-slate-400 text-sm font-medium">${formattedDate}</span>
                             </div>
                             <h4 class="text-lg font-black text-slate-900 mb-1">${box.titre}</h4>
+                            <p class="text-slate-600 font-medium text-sm mb-2"><span>Prix : ${box.prix_reduit} FCFA</span></p>
                             <p class="text-sm font-bold text-slate-500 mb-4">Code de Retrait : <span class="text-slate-900 mx-1 px-2 py-0.5 bg-slate-100 rounded font-mono tracking-widest border border-slate-200">${order.code_validation}</span></p>
                             
                             <!-- Section Avis -->
@@ -221,6 +495,7 @@
                         <div class="text-left md:text-right bg-slate-50 px-6 py-4 rounded-xl border border-slate-100 min-w-[160px]">
                             <p class="text-xs font-bold text-slate-400 mb-1 uppercase tracking-wide">Économie</p>
                             <p class="text-2xl font-black text-slate-900">${economies} <span class="text-sm">FCFA</span></p>
+                            <button onclick="openQRModal('${order.code_validation}')" class="mt-3 w-full bg-slate-900 text-white text-xs font-bold py-2 px-3 rounded-lg hover:bg-slate-800 transition-colors">Détails / QR Code</button>
                         </div>
                     `;
                     container.appendChild(card);
@@ -231,6 +506,45 @@
                 const domTotalMeals = document.getElementById('total-meals');
                 if (domTotalSaved) domTotalSaved.textContent = totalSaved.toLocaleString() + ' FCFA';
                 if (domTotalMeals) domTotalMeals.textContent = totalMeals;
+
+                // Fetch Community Meals
+                const myMealsRes = await fetch('http://127.0.0.1:8000/community-meals/');
+                if (myMealsRes.ok) {
+                    const allMeals = await myMealsRes.json();
+                    const myMeals = allMeals.filter(m => m.user_id === parseInt(userId));
+                    
+                    const mealsContainer = document.getElementById('my-meals-container');
+                    if (mealsContainer) {
+                        if (myMeals.length === 0) {
+                            mealsContainer.innerHTML = `
+                                <div class="col-span-full bg-slate-50 border border-slate-100 rounded-2xl p-8 text-center shadow-sm">
+                                    <p class="text-slate-500 font-medium text-sm">Vous n'avez aucun don en cours.</p>
+                                </div>
+                            `;
+                        } else {
+                            myMeals.forEach(meal => {
+                                const card = document.createElement('div');
+                                card.className = "bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex items-center justify-between transition-shadow hover:shadow-md";
+                                
+                                card.innerHTML = `
+                                    <div class="flex-grow pr-4">
+                                        <h4 class="text-lg font-bold text-slate-900 mb-1 line-clamp-1">${meal.titre}</h4>
+                                        <p class="text-sm text-slate-500 font-medium mb-2">Zone : ${meal.zone}</p>
+                                        <span class="bg-orange-50 text-orange-600 font-bold text-xs px-2.5 py-1 rounded-md">
+                                            ${meal.quantite_dispo} parts dispo
+                                        </span>
+                                    </div>
+                                    <button onclick="deleteCommunityMeal(${meal.id})" class="p-3 bg-red-50 text-red-500 rounded-xl hover:bg-red-500 hover:text-white transition-colors shrink-0" title="Supprimer l'annonce">
+                                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                        </svg>
+                                    </button>
+                                `;
+                                mealsContainer.appendChild(card);
+                            });
+                        }
+                    }
+                }
 
             } catch (e) {
                 console.error("Erreur de chargement profil:", e);
@@ -281,13 +595,40 @@
 
             } catch (error) {
                 console.error("Erreur API Notation:", error);
-                alert("Désolé, impossible d'enregistrer votre note.");
+                showSoutraAlert("Erreur", "Désolé, impossible d'enregistrer votre note.");
                 // Reset flagrant en cas d'erreur
                 svgElements.forEach((svg) => {
                     svg.classList.add('text-slate-300');
                     svg.classList.remove('text-orange-400');
                 });
             }
+        }
+        // Fonction globale pour supprimer un don
+        function deleteCommunityMeal(mealId) {
+            showSoutraConfirm("Supprimer l'annonce", "Voulez-vous vraiment supprimer ce don ?", async () => {
+                const userId = localStorage.getItem('soutrafood_user_id');
+                try {
+                    const response = await fetch(`http://127.0.0.1:8000/community-meals/${mealId}?user_id=${userId}`, {
+                        method: 'DELETE'
+                    });
+                    if (!response.ok) throw new Error("Erreur lors de la suppression");
+                    showSoutraAlert("Succès", "Votre don a été supprimé.", () => {
+                        window.location.reload();
+                    });
+                } catch (error) {
+                    showSoutraAlert("Erreur", "Impossible de supprimer cette annonce.");
+                }
+            });
+        }
+        // Logique de Déconnexion
+        const btnLogout = document.getElementById('btn-logout');
+        if (btnLogout) {
+            btnLogout.addEventListener('click', () => {
+                showSoutraConfirm('Déconnexion', 'Voulez-vous vraiment vous déconnecter ?', () => {
+                    localStorage.removeItem('soutrafood_user_id');
+                    window.location.href = 'index.html';
+                });
+            });
         }
     </script>
 </body>

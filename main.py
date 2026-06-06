@@ -1,7 +1,9 @@
 import random
 import string
+import asyncio
+from datetime import datetime, timedelta
 
-from fastapi import FastAPI, Depends, HTTPException, status
+from fastapi import FastAPI, Depends, HTTPException, status, Query
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from passlib.context import CryptContext
@@ -9,8 +11,8 @@ from pydantic import BaseModel
 
 # Importation du moteur de base de données et de la classe de base des modèles
 from database import engine, get_db
-from models import Base, Store, Box, User, Order
-from schemas import StoreCreate, StoreResponse, BoxCreate, BoxResponse, UserCreate, UserResponse, OrderCreate, OrderResponse, OrderRate
+from models import Base, Store, Box, User, Order, CommunityMeal, CommunityOrder
+from schemas import StoreCreate, StoreResponse, BoxCreate, BoxUpdate, BoxResponse, UserCreate, UserResponse, OrderCreate, OrderResponse, OrderRate, CommunityMealCreate, CommunityMealResponse, CommunityOrderCreate, CommunityOrderSuccess
 
 # Création de toutes les tables dans la base de données au démarrage
 # Si les tables existent déjà, SQLAlchemy s'assure de ne pas les écraser
@@ -77,6 +79,8 @@ def get_stores(db: Session = Depends(get_db)):
 @app.post("/boxes/", response_model=BoxResponse)
 def create_box(box: BoxCreate, db: Session = Depends(get_db)):
     """Crée un nouveau panier (Box) lié à un magasin."""
+    if box.prix_reduit >= box.prix_original:
+        raise HTTPException(status_code=400, detail="Le prix réduit doit être strictement inférieur au prix original.")
     # Création de l'objet SQLAlchemy (modèle ORM) à partir des données de la requête
     db_box = Box(**box.model_dump())
     db.add(db_box)
@@ -90,6 +94,42 @@ def get_boxes(db: Session = Depends(get_db)):
     """Retourne la liste de tous les paniers disponibles sur la plateforme."""
     boxes = db.query(Box).all()
     return boxes
+
+
+@app.put("/boxes/{box_id}", response_model=BoxResponse)
+def update_box(box_id: int, box_update: BoxUpdate, db: Session = Depends(get_db)):
+    """Modifie un panier existant."""
+    db_box = db.query(Box).filter(Box.id == box_id).first()
+    if not db_box:
+        raise HTTPException(status_code=404, detail="Panier introuvable")
+    
+    update_data = box_update.model_dump(exclude_unset=True)
+    
+    # Validation logique des prix si on les met à jour
+    new_prix_reduit = update_data.get("prix_reduit", db_box.prix_reduit)
+    new_prix_original = update_data.get("prix_original", db_box.prix_original)
+    
+    if new_prix_reduit >= new_prix_original:
+        raise HTTPException(status_code=400, detail="Le prix réduit doit être strictement inférieur au prix original.")
+
+    for key, value in update_data.items():
+        setattr(db_box, key, value)
+        
+    db.commit()
+    db.refresh(db_box)
+    return db_box
+
+
+@app.delete("/boxes/{box_id}")
+def delete_box(box_id: int, db: Session = Depends(get_db)):
+    """Supprime un panier de la plateforme."""
+    db_box = db.query(Box).filter(Box.id == box_id).first()
+    if not db_box:
+        raise HTTPException(status_code=404, detail="Panier introuvable")
+    
+    db.delete(db_box)
+    db.commit()
+    return {"message": "Panier supprimé avec succès"}
 
 
 # ==========================================
@@ -195,4 +235,103 @@ def rate_order(order_id: int, order_rate: OrderRate, db: Session = Depends(get_d
     db.commit()
     db.refresh(order)
     return order
+
+
+# ==========================================
+# Routes pour le Coin des Voisins
+# ==========================================
+
+@app.post("/community-meals/", response_model=CommunityMealResponse)
+def create_community_meal(meal: CommunityMealCreate, user_id: int = Query(...), db: Session = Depends(get_db)):
+    # Vérifier que l'utilisateur existe
+    db_user = db.query(User).filter(User.id == user_id).first()
+    if not db_user:
+        raise HTTPException(status_code=404, detail="Utilisateur introuvable")
+
+    db_meal = CommunityMeal(**meal.model_dump(), user_id=user_id)
+    db.add(db_meal)
+    db.commit()
+    db.refresh(db_meal)
+    return db_meal
+
+@app.get("/community-meals/", response_model=list[CommunityMealResponse])
+def get_community_meals(db: Session = Depends(get_db)):
+    return db.query(CommunityMeal).filter(CommunityMeal.quantite_dispo > 0).order_by(CommunityMeal.id.desc()).all()
+
+@app.post("/community-orders/", response_model=CommunityOrderSuccess)
+def create_community_order(order: CommunityOrderCreate, db: Session = Depends(get_db)):
+    # Vérifier si l'utilisateur existe
+    db_user = db.query(User).filter(User.id == order.user_id).first()
+    if not db_user:
+        raise HTTPException(status_code=404, detail="Utilisateur introuvable")
+        
+    # Vérifier si le plat existe
+    db_meal = db.query(CommunityMeal).filter(CommunityMeal.id == order.meal_id).first()
+    if not db_meal:
+        raise HTTPException(status_code=404, detail="Plat introuvable")
+        
+    # Sécurité: empêcher la réservation de son propre plat
+    if db_meal.user_id == order.user_id:
+        raise HTTPException(status_code=400, detail="Vous ne pouvez pas réserver votre propre plat.")
+        
+    if db_meal.quantite_dispo <= 0:
+        raise HTTPException(status_code=400, detail="Ce plat n'est plus disponible.")
+        
+    # Décrémenter la quantité
+    db_meal.quantite_dispo -= 1
+    
+    # Si la quantité tombe à 0, marquer la date_fermeture
+    if db_meal.quantite_dispo == 0:
+        db_meal.date_fermeture = datetime.utcnow()
+        
+    # Créer le code
+    code = ''.join(random.choices(string.ascii_uppercase + string.digits, k=6))
+    
+    # Créer la réservation
+    db_order = CommunityOrder(user_id=order.user_id, meal_id=order.meal_id, code_validation=code)
+    db.add(db_order)
+    db.commit()
+    
+    # Récupérer le téléphone du créateur
+    creator = db.query(User).filter(User.id == db_meal.user_id).first()
+    
+    return CommunityOrderSuccess(
+        code_validation=code,
+        adresse_exacte=db_meal.adresse_exacte,
+        telephone_cuisinier=creator.telephone if creator else "Inconnu"
+    )
+
+@app.delete("/community-meals/{meal_id}")
+def delete_community_meal(meal_id: int, user_id: int = Query(...), db: Session = Depends(get_db)):
+    db_meal = db.query(CommunityMeal).filter(CommunityMeal.id == meal_id).first()
+    if not db_meal:
+        raise HTTPException(status_code=404, detail="Plat introuvable")
+    
+    if db_meal.user_id != user_id:
+        raise HTTPException(status_code=403, detail="Non autorisé à supprimer ce plat")
+        
+    db.delete(db_meal)
+    db.commit()
+    return {"message": "Plat supprimé avec succès"}
+
+async def cleanup_community_meals():
+    """Tâche de fond asynchrone qui tourne toutes les 15 minutes pour purger les photos après 3h de fermeture."""
+    while True:
+        await asyncio.sleep(900)  # 15 minutes (900 sec)
+        with Session(engine) as db:
+            three_hours_ago = datetime.utcnow() - timedelta(hours=3)
+            meals_to_clean = db.query(CommunityMeal).filter(
+                CommunityMeal.date_fermeture.isnot(None),
+                CommunityMeal.date_fermeture < three_hours_ago,
+                CommunityMeal.photo_base64.isnot(None)
+            ).all()
+            
+            if meals_to_clean:
+                for meal in meals_to_clean:
+                    meal.photo_base64 = None
+                db.commit()
+
+@app.on_event("startup")
+async def startup_event():
+    asyncio.create_task(cleanup_community_meals())
 

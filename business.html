@@ -68,6 +68,13 @@
                             class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-black focus:border-black outline-none transition-colors text-slate-900 placeholder:text-slate-400 shadow-sm">
                     </div>
                     
+                    <!-- Photo -->
+                    <div>
+                        <label for="photo" class="block text-sm font-semibold text-slate-700 mb-2">Photo du panier (optionnel)</label>
+                        <input type="file" id="photo" accept="image/*"
+                            class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-black focus:border-black outline-none transition-colors text-slate-900 shadow-sm text-sm">
+                    </div>
+                    
                     <!-- Prix -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                         <div>
@@ -90,20 +97,30 @@
                                 class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-black focus:border-black outline-none transition-colors text-slate-900 placeholder:text-slate-400 shadow-sm">
                         </div>
                         <div>
-                            <label for="heure_recuperation" class="block text-sm font-semibold text-slate-700 mb-2">Heure de retrait</label>
-                            <input type="text" id="heure_recuperation" required placeholder="ex: 18h30 - 20h00"
-                                class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-black focus:border-black outline-none transition-colors text-slate-900 placeholder:text-slate-400 shadow-sm">
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">Heure de retrait</label>
+                            <div class="flex items-center gap-2">
+                                <input type="time" id="heure_debut" required
+                                    class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-black focus:border-black outline-none transition-colors text-slate-900 placeholder:text-slate-400 shadow-sm">
+                                <span class="text-slate-400 font-bold">à</span>
+                                <input type="time" id="heure_fin" required
+                                    class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-black focus:border-black outline-none transition-colors text-slate-900 placeholder:text-slate-400 shadow-sm">
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Bouton Submit -->
-                    <button type="submit" 
-                        class="w-full bg-black text-white font-bold py-4 px-4 rounded-xl hover:bg-slate-900 transition-all duration-300 shadow-md flex justify-center items-center gap-2 group">
-                        <span>Publier le panier</span>
-                        <svg class="w-5 h-5 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                        </svg>
-                    </button>
+                    <!-- Bouton Submit et Annuler -->
+                    <div class="flex gap-4">
+                        <button type="button" id="btn-cancel-edit" onclick="cancelEditMode()" class="hidden w-1/3 bg-slate-100 text-slate-700 font-bold py-4 px-4 rounded-xl hover:bg-slate-200 transition-all duration-300 shadow-sm">
+                            Annuler
+                        </button>
+                        <button type="submit" 
+                            class="flex-1 bg-black text-white font-bold py-4 px-4 rounded-xl hover:bg-slate-900 transition-all duration-300 shadow-md flex justify-center items-center gap-2 group">
+                            <span>Publier le panier</span>
+                            <svg class="w-5 h-5 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                            </svg>
+                        </button>
+                    </div>
                     
                 </form>
             </div>
@@ -136,6 +153,47 @@
 
     </main>
 
+    <!-- Modale d'Alerte Custom -->
+    <div id="custom-alert-modal" class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm hidden transition-opacity">
+        <div class="bg-white rounded-[2rem] shadow-2xl w-full max-w-sm overflow-hidden relative text-center">
+            <div class="p-8">
+                <div class="w-16 h-16 bg-red-100 text-red-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                    </svg>
+                </div>
+                <h3 id="alert-title" class="text-xl font-extrabold text-slate-900 mb-2">Information</h3>
+                <p id="alert-message" class="text-slate-500 font-medium text-sm mb-8">Message</p>
+                <button onclick="toggleModal('custom-alert-modal')" class="w-full bg-slate-900 text-white font-bold py-3.5 px-4 rounded-full shadow-lg hover:bg-slate-800 transition-all">
+                    OK
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale de Confirmation Custom -->
+    <div id="custom-confirm-modal" class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm hidden transition-opacity">
+        <div class="bg-white rounded-[2rem] shadow-2xl w-full max-w-sm overflow-hidden relative text-center">
+            <div class="p-8">
+                <div class="w-16 h-16 bg-orange-100 text-orange-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <h3 id="confirm-title" class="text-xl font-extrabold text-slate-900 mb-2">Confirmation</h3>
+                <p id="confirm-message" class="text-slate-500 font-medium text-sm mb-8">Voulez-vous continuer ?</p>
+                <div class="flex gap-3">
+                    <button onclick="toggleModal('custom-confirm-modal')" class="w-1/2 bg-slate-100 text-slate-700 font-bold py-3 px-4 rounded-full hover:bg-slate-200 transition-all">
+                        Annuler
+                    </button>
+                    <button id="btn-confirm-action" class="w-1/2 bg-slate-900 text-white font-bold py-3 px-4 rounded-full shadow-lg hover:bg-slate-800 transition-all">
+                        Confirmer
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Pied de page -->
     <footer class="bg-white/80 backdrop-blur-sm border-t border-slate-200 mt-auto">
         <div class="max-w-6xl mx-auto px-6 py-6 text-center flex items-center justify-between">
@@ -146,6 +204,50 @@
 
     <!-- Logique Métier JavaScript -->
     <script>
+        let globalBoxes = []; // Stockera les paniers du magasin en mémoire
+        let editingBoxId = null; // Stockera l'ID du panier en cours de modification (null par défaut)
+
+        // Fonctions de modales globales
+        function toggleModal(id) {
+            const modal = document.getElementById(id);
+            if (modal) modal.classList.toggle('hidden');
+        }
+
+        function showSoutraAlert(title, message, onCloseCallback = null) {
+            document.getElementById('alert-title').textContent = title;
+            document.getElementById('alert-message').textContent = message;
+            
+            const modal = document.getElementById('custom-alert-modal');
+            const btnOk = modal.querySelector('button');
+            
+            // Nettoyer les anciens événements pour éviter les doublons
+            const newBtnOk = btnOk.cloneNode(true);
+            btnOk.parentNode.replaceChild(newBtnOk, btnOk);
+            
+            newBtnOk.addEventListener('click', () => {
+                toggleModal('custom-alert-modal');
+                if (onCloseCallback) onCloseCallback();
+            });
+            
+            modal.classList.remove('hidden');
+        }
+
+        function showSoutraConfirm(title, message, onConfirmCallback) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            const btnConfirm = document.getElementById('btn-confirm-action');
+
+            const newBtnConfirm = btnConfirm.cloneNode(true);
+            btnConfirm.parentNode.replaceChild(newBtnConfirm, btnConfirm);
+
+            newBtnConfirm.addEventListener('click', () => {
+                toggleModal('custom-confirm-modal');
+                if (onConfirmCallback) onConfirmCallback();
+            });
+
+            toggleModal('custom-confirm-modal');
+        }
+
         // Simulation d'une identité de magasin connecté (Mvp)
         const STORE_ID = 1;
 
@@ -170,6 +272,7 @@
                 
                 // Filtrer pour ne garder que ceux qui appartiennent au STORE_ID local
                 const myBoxes = allBoxes.filter(box => box.store_id === STORE_ID);
+                globalBoxes = myBoxes;
 
                 // Trier par ID décroissant pour voir les créations les plus récentes en haut
                 myBoxes.sort((a, b) => b.id - a.id);
@@ -179,7 +282,7 @@
                 if (myBoxes.length === 0) {
                     boxesContainer.innerHTML = `
                         <div class="bg-slate-50 border border-transparent rounded-2xl p-8 text-center flex flex-col items-center">
-                            <span class="text-3xl mb-3">📦</span>
+                            <span class="text-slate-400 mb-3"><svg class="w-10 h-10" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span>
                             <p class="text-slate-600 font-medium">Votre vitrine est vide</p>
                             <span class="text-slate-400 text-sm mt-1">Créez votre premier panier avec le formulaire de gauche.</span>
                         </div>
@@ -196,8 +299,13 @@
                     const statusText = isEpuise ? 'Épuisé' : box.quantite_dispo + ' x dispo';
                     const cardOpacityClass = isEpuise ? 'opacity-60 grayscale-[50%]' : '';
 
+                    const thumbnailHtml = box.photo_base64 
+                        ? `<img src="${box.photo_base64}" class="w-16 h-16 rounded-lg object-cover mr-4 shrink-0 shadow-sm border border-slate-100">`
+                        : '';
+
                     boxCard.className = `bg-white border border-slate-200 rounded-xl p-5 flex items-center justify-between transition-all hover:border-slate-300 hover:shadow-sm ${cardOpacityClass}`;
                     boxCard.innerHTML = `
+                        ${thumbnailHtml}
                         <div class="pr-4 flex-1">
                             <h3 class="font-extrabold text-black text-lg truncate mb-1">${box.titre}</h3>
                             <div class="flex items-center gap-3 text-sm">
@@ -207,8 +315,18 @@
                                 <span class="text-slate-500 font-medium">${box.heure_recuperation}</span>
                             </div>
                         </div>
-                        <div class="shrink-0 text-xs font-bold px-3 py-1.5 rounded-lg ${statusClass} tracking-wide">
-                            ${statusText}
+                        <div class="flex flex-col items-end gap-2">
+                            <div class="shrink-0 text-xs font-bold px-3 py-1.5 rounded-lg ${statusClass} tracking-wide">
+                                ${statusText}
+                            </div>
+                            <div class="flex gap-1">
+                                <button onclick="initEditBox(${box.id})" class="p-1.5 text-slate-400 hover:text-blue-500 hover:bg-blue-50 rounded-lg transition-colors" title="Modifier">
+                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
+                                </button>
+                                <button onclick="deleteBox(${box.id})" class="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors" title="Supprimer">
+                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                                </button>
+                            </div>
                         </div>
                     `;
                     boxesContainer.appendChild(boxCard);
@@ -227,6 +345,96 @@
             }
         }
 
+        function deleteBox(id) {
+            showSoutraConfirm("Supprimer le panier", "Êtes-vous sûr de vouloir supprimer définitivement ce panier ?", async () => {
+                try {
+                    const response = await fetch('http://127.0.0.1:8000/boxes/' + id, {
+                        method: 'DELETE'
+                    });
+                    if (!response.ok) throw new Error("Erreur lors de la suppression");
+                    showSoutraAlert("Succès", "Le panier a été supprimé.");
+                    loadMyBoxes();
+                } catch (error) {
+                    showSoutraAlert("Erreur", "Impossible de supprimer ce panier.");
+                }
+            });
+        }
+
+        function cancelEditMode() {
+            // Réinitialiser les variables
+            editingBoxId = null;
+
+            // Vider le formulaire
+            document.getElementById('form-create-box').reset();
+
+            // Restaurer l'interface des boutons
+            document.getElementById('btn-cancel-edit').classList.add('hidden');
+            const btnSubmit = document.querySelector('#form-create-box button[type="submit"] span');
+            if (btnSubmit) btnSubmit.textContent = "Publier le panier";
+        }
+
+        function initEditBox(boxId) {
+            const box = globalBoxes.find(b => b.id === boxId);
+            if (!box) return;
+
+            editingBoxId = boxId;
+
+            // Pré-remplissage des champs simples
+            document.getElementById('titre').value = box.titre;
+            document.getElementById('prix_original').value = box.prix_original;
+            document.getElementById('prix_reduit').value = box.prix_reduit;
+            document.getElementById('quantite_dispo').value = box.quantite_dispo;
+
+            // Découpage de la plage horaire (ex: "18h30 - 20h00") pour remplir les deux inputs type="time"
+            if (box.heure_recuperation && box.heure_recuperation.includes(' - ')) {
+                const parts = box.heure_recuperation.split(' - ');
+                // Remplacement des "h" par ":" pour le format standard input time (HH:MM)
+                document.querySelectorAll('input[type="time"]')[0].value = parts[0].replace('h', ':');
+                document.querySelectorAll('input[type="time"]')[1].value = parts[1].replace('h', ':');
+            }
+
+            // Changement visuel des boutons
+            document.getElementById('btn-cancel-edit').classList.remove('hidden');
+            const btnSubmit = document.querySelector('#form-create-box button[type="submit"] span');
+            if (btnSubmit) btnSubmit.textContent = "Mettre à jour le panier";
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function compressImage(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = event => {
+                    const img = new Image();
+                    img.src = event.target.result;
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        const MAX_WIDTH = 800;
+                        let width = img.width;
+                        let height = img.height;
+                        
+                        if (width > MAX_WIDTH) {
+                            height *= MAX_WIDTH / width;
+                            width = MAX_WIDTH;
+                        }
+                        
+                        canvas.width = width;
+                        canvas.height = height;
+                        
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        
+                        const dataUrl = canvas.toDataURL('image/jpeg', 0.6);
+                        resolve(dataUrl);
+                    };
+                    img.onerror = error => reject(error);
+                };
+                reader.onerror = error => reject(error);
+            });
+        }
+
         /**
          * Gestion de l'événement de soumission du formulaire de création de panier
          */
@@ -234,27 +442,72 @@
             // Empêche le comportement par défaut (rechargement de la page)
             event.preventDefault();
 
+            const prixOriginal = parseInt(document.getElementById('prix_original').value, 10);
+            const prixReduit = parseInt(document.getElementById('prix_reduit').value, 10);
+            const quantiteDispo = parseInt(document.getElementById('quantite_dispo').value, 10);
+            const heureDebut = document.getElementById('heure_debut').value;
+            const heureFin = document.getElementById('heure_fin').value;
+
+            if (prixReduit >= prixOriginal) {
+                showSoutraAlert("Erreur de prix", "Le prix réduit doit être strictement inférieur au prix original.");
+                return;
+            }
+
+            if (quantiteDispo > 200) {
+                showSoutraAlert("Quantité invalide", "La quantité disponible ne peut pas dépasser 200.");
+                return;
+            }
+
+            if (heureFin <= heureDebut) {
+                showSoutraAlert("Heure invalide", "L'heure de fin doit être strictement supérieure à l'heure de début.");
+                return;
+            }
+
+            const heureRecuperation = heureDebut.replace(':', 'h') + ' - ' + heureFin.replace(':', 'h');
+
             const btnSubmit = formCreateBox.querySelector('button[type="submit"]');
-            const originalContent = btnSubmit.innerHTML;
+            const btnSpan = btnSubmit.querySelector('span');
             
             // État de chargement du bouton
-            btnSubmit.innerHTML = 'Publication en cours...';
+            btnSpan.textContent = editingBoxId ? 'Mise à jour en cours...' : 'Publication en cours...';
             btnSubmit.disabled = true;
             btnSubmit.classList.add('opacity-80', 'cursor-not-allowed');
 
-            // Construction du JSON selon le schéma BoxCreate de FastAPI
+            let photoBase64 = null;
+            const photoInput = document.getElementById('photo');
+            if (photoInput.files.length > 0) {
+                try {
+                    photoBase64 = await compressImage(photoInput.files[0]);
+                } catch (e) {
+                    showSoutraAlert("Erreur", "Impossible de compresser l'image.");
+                    btnSpan.textContent = editingBoxId ? "Mettre à jour le panier" : "Publier le panier";
+                    btnSubmit.disabled = false;
+                    btnSubmit.classList.remove('opacity-80', 'cursor-not-allowed');
+                    return;
+                }
+            }
+
+            // Construction du JSON
             const payload = {
                 store_id: STORE_ID,
                 titre: document.getElementById('titre').value.trim(),
-                prix_original: parseInt(document.getElementById('prix_original').value, 10),
-                prix_reduit: parseInt(document.getElementById('prix_reduit').value, 10),
-                quantite_dispo: parseInt(document.getElementById('quantite_dispo').value, 10),
-                heure_recuperation: document.getElementById('heure_recuperation').value.trim()
+                prix_original: prixOriginal,
+                prix_reduit: prixReduit,
+                quantite_dispo: quantiteDispo,
+                heure_recuperation: heureRecuperation
             };
 
+            // Ajouter la photo au payload si elle existe
+            if (photoBase64) {
+                payload.photo_base64 = photoBase64;
+            }
+
             try {
-                const response = await fetch('http://127.0.0.1:8000/boxes/', {
-                    method: 'POST',
+                const url = editingBoxId ? `http://127.0.0.1:8000/boxes/${editingBoxId}` : 'http://127.0.0.1:8000/boxes/';
+                const method = editingBoxId ? 'PUT' : 'POST';
+
+                const response = await fetch(url, {
+                    method: method,
                     headers: {
                         'Content-Type': 'application/json'
                     },
@@ -262,24 +515,23 @@
                 });
 
                 if (!response.ok) {
-                    throw new Error("Erreur API lors de la création du panier.");
+                    throw new Error("Erreur API lors de l'opération.");
                 }
 
-                // Alerte de succès native
-                alert("✨ Panier publié avec succès sur SoutraFood !");
+                showSoutraAlert("Succès", editingBoxId ? "✨ Panier mis à jour avec succès !" : "✨ Panier publié avec succès sur SoutraFood !");
                 
-                // Réinitialise tous les champs du formulaire
-                formCreateBox.reset();
+                // Réinitialise l'état et l'interface via la fonction dédiée
+                cancelEditMode();
                 
                 // Rafraîchit la liste des paniers côté droit sans recharger la page
                 await loadMyBoxes();
 
             } catch (error) {
-                console.error("Erreur création panier:", error);
-                alert("Erreur technique : Le panier n'a pas pu être publié. Vérifiez que l'API est lancée.");
+                console.error("Erreur opération panier:", error);
+                showSoutraAlert("Erreur technique", "L'opération a échoué. Vérifiez que l'API est lancée.");
             } finally {
                 // Restauration de l'état du formulaire
-                btnSubmit.innerHTML = originalContent;
+                btnSpan.textContent = editingBoxId ? "Mettre à jour le panier" : "Publier le panier";
                 btnSubmit.disabled = false;
                 btnSubmit.classList.remove('opacity-80', 'cursor-not-allowed');
             }

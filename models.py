@@ -20,6 +20,10 @@ class User(Base):
 
     # Relation : Un utilisateur peut avoir plusieurs commandes
     orders: Mapped[List["Order"]] = relationship("Order", back_populates="user")
+    
+    # Relations pour le Coin des Voisins
+    community_meals: Mapped[List["CommunityMeal"]] = relationship("CommunityMeal", back_populates="user")
+    community_orders: Mapped[List["CommunityOrder"]] = relationship("CommunityOrder", back_populates="user")
 
 
 class Store(Base):
@@ -42,6 +46,7 @@ class Box(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     store_id: Mapped[int] = mapped_column(Integer, ForeignKey("stores.id"))
     titre: Mapped[str] = mapped_column(String)
+    photo_base64: Mapped[Optional[str]] = mapped_column(String, nullable=True)
     prix_original: Mapped[int] = mapped_column(Integer)  # En FCFA
     prix_reduit: Mapped[int] = mapped_column(Integer)  # En FCFA
     quantite_dispo: Mapped[int] = mapped_column(Integer)
@@ -70,3 +75,35 @@ class Order(Base):
     
     # Relation : Une commande correspond à un panier spécifique
     box: Mapped["Box"] = relationship("Box", back_populates="orders")
+
+
+class CommunityMeal(Base):
+    __tablename__ = "community_meals"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    user_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"))
+    titre: Mapped[str] = mapped_column(String)
+    photo_base64: Mapped[Optional[str]] = mapped_column(String, nullable=True)
+    quantite_dispo: Mapped[int] = mapped_column(Integer)
+    zone: Mapped[str] = mapped_column(String)
+    adresse_exacte: Mapped[str] = mapped_column(String)
+    description: Mapped[str] = mapped_column(String)
+    date_creation: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    date_fermeture: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+
+    # Relations
+    user: Mapped["User"] = relationship("User", back_populates="community_meals")
+    orders: Mapped[List["CommunityOrder"]] = relationship("CommunityOrder", back_populates="meal")
+
+
+class CommunityOrder(Base):
+    __tablename__ = "community_orders"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    user_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"))
+    meal_id: Mapped[int] = mapped_column(Integer, ForeignKey("community_meals.id"))
+    code_validation: Mapped[str] = mapped_column(String(6), index=True)
+
+    # Relations
+    user: Mapped["User"] = relationship("User", back_populates="community_orders")
+    meal: Mapped["CommunityMeal"] = relationship("CommunityMeal", back_populates="orders")

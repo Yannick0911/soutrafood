@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Optional
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 # ==========================================
@@ -60,8 +60,19 @@ class BoxCreate(BaseModel):
     titre: str
     prix_original: int
     prix_reduit: int
-    quantite_dispo: int
     heure_recuperation: str
+    quantite_dispo: int = Field(..., le=200)
+    photo_base64: Optional[str] = None
+
+
+class BoxUpdate(BaseModel):
+    """Schéma pour la mise à jour partielle d'un panier."""
+    titre: Optional[str] = None
+    photo_base64: Optional[str] = None
+    prix_original: Optional[int] = None
+    prix_reduit: Optional[int] = None
+    quantite_dispo: Optional[int] = Field(None, le=200)
+    heure_recuperation: Optional[str] = None
 
 
 class BoxResponse(BaseModel):
@@ -73,6 +84,7 @@ class BoxResponse(BaseModel):
     prix_reduit: int
     quantite_dispo: int
     heure_recuperation: str
+    photo_base64: Optional[str] = None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -103,3 +115,38 @@ class OrderResponse(BaseModel):
     note: Optional[int] = None
 
     model_config = ConfigDict(from_attributes=True)
+
+
+# ==========================================
+# Routes pour le Coin des Voisins
+# ==========================================
+
+class CommunityMealCreate(BaseModel):
+    titre: str
+    quantite_dispo: int
+    zone: str
+    adresse_exacte: str
+    description: str
+    photo_base64: Optional[str] = None
+
+class CommunityMealResponse(BaseModel):
+    id: int
+    user_id: int
+    titre: str
+    quantite_dispo: int
+    zone: str
+    description: str
+    date_creation: datetime
+    photo_base64: Optional[str] = None
+    # On n'inclut délibérément PAS adresse_exacte ni date_fermeture ici par sécurité.
+
+    model_config = ConfigDict(from_attributes=True)
+
+class CommunityOrderCreate(BaseModel):
+    user_id: int
+    meal_id: int
+
+class CommunityOrderSuccess(BaseModel):
+    code_validation: str
+    adresse_exacte: str
+    telephone_cuisinier: str
