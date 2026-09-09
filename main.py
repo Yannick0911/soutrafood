@@ -6,12 +6,16 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timedelta
 
 import jwt
-from fastapi import FastAPI, Depends, HTTPException, status
+from fastapi import FastAPI, Depends, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 from passlib.context import CryptContext
 from pydantic import BaseModel
+from fastapi.responses import JSONResponse
+from slowapi import Limiter
+from slowapi.util import get_remote_address
+from slowapi.errors import RateLimitExceeded
 
 # Importation du moteur de base de données et de la classe de base des modèles
 from database import engine, get_db
@@ -31,6 +35,18 @@ async def lifespan(app: FastAPI):
 # Initialisation de l'application FastAPI avec un titre personnalisé
 app = FastAPI(title="SoutraFood API", lifespan=lifespan)
 
+# Rate limiting basique (10-security-checklist.md) — limite fixe par IP,
+# pas de throttling progressif (hors périmètre "basique" demandé).
+limiter = Limiter(key_func=get_remote_address)
+app.state.limiter = limiter
+
+
+@app.exception_handler(RateLimitExceeded)
+async def rate_limit_exceeded_handler(request: Request, exc: RateLimitExceeded):
+    response = JSONResponse({"detail": "Trop de tentatives, réessayez plus tard."}, status_code=429)
+    response.headers["Retry-After"] = "60"
+    return response
+
 # Configuration CORS pilotée par CORS_ORIGINS (liste blanche explicite, jamais de wildcard)
 CORS_ORIGINS = os.environ.get("CORS_ORIGINS", "").split(",")
 app.add_middleware(
@@ -41,7 +57,28 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+@app.middleware("http")
+async def add_security_headers(request, call_next):
+    """En-têtes de sécurité HTTP de base (10-security-checklist.md).
+    HSTS est envoyé même en HTTP local : les navigateurs l'ignorent hors
+    HTTPS par spec, donc pas besoin de le conditionner à l'environnement."""
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+    response.headers["Content-Security-Policy"] = "default-src 'self'"
+    response.headers["Permissions-Policy"] = "geolocation=(), camera=(), microphone=()"
+    return response
+
+
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
+
+def generate_validation_code() -> str:
+    """Code de retrait à 6 caractères (lettres majuscules + chiffres), partagé
+    entre les commandes de panier et les réservations de plat voisin."""
+    return ''.join(random.choices(string.ascii_uppercase + string.digits, k=6))
 
 def get_password_hash(password):
     return pwd_context.hash(password)
@@ -218,7 +255,8 @@ def delete_box(box_id: int, current_store: Store = Depends(get_current_store), d
 # ==========================================
 
 @app.post("/users/", response_model=UserResponse)
-def create_user(user: UserCreate, db: Session = Depends(get_db)):
+@limiter.limit("5/minute")
+def create_user(request: Request, user: UserCreate, db: Session = Depends(get_db)):
     """Crée un nouvel utilisateur."""
     # Vérification des doublons sur le numéro de téléphone
     existing_user = db.query(User).filter(User.telephone == user.telephone).first()
@@ -246,7 +284,8 @@ def get_my_user(current_user: User = Depends(get_current_user)):
 
 
 @app.post("/login/")
-def login(user: UserLogin, db: Session = Depends(get_db)):
+@limiter.limit("5/minute")
+def login(request: Request, user: UserLogin, db: Session = Depends(get_db)):
     """Connecte l'utilisateur et vérifie son mot de passe."""
     db_user = db.query(User).filter(User.telephone == user.telephone).first()
     if not db_user or not verify_password(user.mot_de_passe, db_user.mot_de_passe_hash):
@@ -257,7 +296,8 @@ def login(user: UserLogin, db: Session = Depends(get_db)):
 
 
 @app.post("/stores/login/")
-def store_login(store: StoreLogin, db: Session = Depends(get_db)):
+@limiter.limit("5/minute")
+def store_login(request: Request, store: StoreLogin, db: Session = Depends(get_db)):
     """Connecte un magasin partenaire et vérifie son mot de passe."""
     db_store = db.query(Store).filter(Store.telephone_gerant == store.telephone_gerant).first()
     if not db_store or not verify_password(store.mot_de_passe, db_store.mot_de_passe_hash):
@@ -290,9 +330,8 @@ def create_order(order: OrderCreate, current_user: User = Depends(get_current_us
             detail="Panier non disponible ou épuisé"
         )
 
-    # 3. Génération du code de validation à 6 caractères (lettres majuscules + chiffres)
-    caracteres = string.ascii_uppercase + string.digits
-    code_secret = ''.join(random.choices(caracteres, k=6))
+    # 3. Génération du code de validation
+    code_secret = generate_validation_code()
 
     # 4. Création de la commande
     db_order = Order(
@@ -315,6 +354,12 @@ def create_order(order: OrderCreate, current_user: User = Depends(get_current_us
 def get_my_orders(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     """Liste les commandes de l'utilisateur authentifié."""
     return db.query(Order).filter(Order.user_id == current_user.id).all()
+
+
+@app.get("/stores/me/orders/", response_model=list[OrderResponse])
+def get_my_store_orders(current_store: Store = Depends(get_current_store), db: Session = Depends(get_db)):
+    """Liste les commandes passées sur les paniers du magasin authentifié."""
+    return db.query(Order).join(Box, Order.box_id == Box.id).filter(Box.store_id == current_store.id).all()
 
 
 @app.post("/orders/{order_id}/rate", response_model=OrderResponse)
@@ -370,7 +415,7 @@ def create_community_order(order: CommunityOrderCreate, current_user: User = Dep
         db_meal.date_fermeture = datetime.utcnow()
 
     # Créer le code
-    code = ''.join(random.choices(string.ascii_uppercase + string.digits, k=6))
+    code = generate_validation_code()
 
     # Créer la réservation
     db_order = CommunityOrder(user_id=current_user.id, meal_id=order.meal_id, code_validation=code)

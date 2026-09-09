@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { listMyOrders, rateOrder } from './orders'
+import { listMyOrders, rateOrder, listMyStoreOrders } from './orders'
 
 beforeEach(() => {
   global.fetch = vi.fn()
@@ -17,6 +17,21 @@ describe('listMyOrders', () => {
     expect(global.fetch.mock.calls[0][0]).toContain('/orders/me')
     expect(global.fetch.mock.calls[0][1].headers.Authorization).toBe('Bearer tok')
     expect(result).toEqual([{ id: 501 }])
+  })
+})
+
+describe('listMyStoreOrders', () => {
+  it('récupère GET /stores/me/orders/ avec le token', async () => {
+    global.fetch.mockResolvedValue({
+      ok: true,
+      status: 200,
+      headers: new Headers({ 'content-length': '2' }),
+      json: async () => [{ id: 501, box_id: 101 }],
+    })
+    const result = await listMyStoreOrders('store-tok')
+    expect(global.fetch.mock.calls[0][0]).toContain('/stores/me/orders/')
+    expect(global.fetch.mock.calls[0][1].headers.Authorization).toBe('Bearer store-tok')
+    expect(result).toEqual([{ id: 501, box_id: 101 }])
   })
 })
 

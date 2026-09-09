@@ -6,6 +6,7 @@ import Container from '../components/Container'
 import { getStoreId, getStoreNom } from '../lib/session'
 import { listBoxes, createBox, updateBox, deleteBox } from '../api/boxes'
 import { listStores } from '../api/stores'
+import { listMyStoreOrders } from '../api/orders'
 
 const EMPTY_FORM = {
   titre: '',
@@ -22,6 +23,7 @@ export default function StoreDashboard({ storeToken, onLogout }) {
   const storeNom = getStoreNom()
   const [adresse, setAdresse] = useState(null)
   const [boxes, setBoxes] = useState([])
+  const [orders, setOrders] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [editingId, setEditingId] = useState(null)
@@ -31,10 +33,11 @@ export default function StoreDashboard({ storeToken, onLogout }) {
 
   function loadBoxes() {
     setLoading(true)
-    Promise.all([listBoxes(), listStores()])
-      .then(([boxesData, storesData]) => {
+    Promise.all([listBoxes(), listStores(), listMyStoreOrders(storeToken)])
+      .then(([boxesData, storesData, ordersData]) => {
         setBoxes(boxesData)
         setAdresse(storesData.find((s) => s.id === storeId)?.adresse ?? null)
+        setOrders(ordersData)
         setError(null)
       })
       .catch((e) => setError(e.detail || 'Impossible de charger vos paniers.'))
@@ -44,6 +47,10 @@ export default function StoreDashboard({ storeToken, onLogout }) {
   useEffect(loadBoxes, [])
 
   const myBoxes = boxes.filter((box) => box.store_id === storeId)
+  const revenuEstime = orders.reduce((sum, order) => {
+    const box = myBoxes.find((b) => b.id === order.box_id)
+    return sum + (box?.prix_reduit ?? 0)
+  }, 0)
 
   function startEdit(box) {
     const [debut, fin] = box.heure_recuperation.split(' - ')
@@ -154,8 +161,10 @@ export default function StoreDashboard({ storeToken, onLogout }) {
         </Container>
       </header>
 
-      <Container className="-mt-4 grid grid-cols-1 gap-2">
+      <Container className="-mt-4 grid grid-cols-3 gap-2">
         <StatCard label="Paniers actifs" value={myBoxes.filter((b) => b.quantite_dispo > 0).length} />
+        <StatCard label="Résas du jour" value={orders.length} />
+        <StatCard label="Revenu estimé" value={formatFcfa(revenuEstime)} small />
       </Container>
 
       {error && (
@@ -290,13 +299,32 @@ export default function StoreDashboard({ storeToken, onLogout }) {
           </div>
         )}
       </Container>
+
+      <Container className="pt-6">
+        <h2 className="text-sm font-bold text-stone-500 uppercase tracking-wide mb-2">Réservations récentes</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+          {orders.map((order) => (
+            <div
+              key={order.id}
+              className="bg-white rounded-xl border border-stone-200 shadow-sm px-3 py-2.5 flex items-center justify-between"
+            >
+              <span className="font-mono text-sm font-bold text-stone-900 tracking-widest">
+                {order.code_validation}
+              </span>
+              <span className="text-xs font-bold text-olive-700 bg-olive-100 px-2 py-1 rounded-full">
+                {order.statut === 'recuperee' ? 'Récupérée' : 'À récupérer'}
+              </span>
+            </div>
+          ))}
+        </div>
+      </Container>
     </div>
   )
 }
 
 function StatCard({ label, value, small }) {
   return (
-    <div className="bg-white rounded-xl border border-stone-200 shadow-sm p-3 max-w-[160px]">
+    <div className="bg-white rounded-xl border border-stone-200 shadow-sm p-3">
       <p className={`font-extrabold text-stone-900 ${small ? 'text-sm' : 'text-xl'}`}>{value}</p>
       <p className="text-[11px] text-stone-500 leading-tight mt-0.5">{label}</p>
     </div>

@@ -27,6 +27,11 @@ def client():
             db.close()
 
     app.dependency_overrides[get_db] = override_get_db
+    # L'app FastAPI est un singleton module-level réutilisé par tous les
+    # tests (seule la DB est swappée) — le limiteur de débit doit donc être
+    # réinitialisé à chaque test, sinon les appels cumulés d'un test à
+    # l'autre déclenchent un 429 inattendu sans rapport avec le test en cours.
+    app.state.limiter.reset()
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()

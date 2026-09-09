@@ -61,6 +61,12 @@ class StoreResponse(BaseModel):
 # Schémas pour l'entité Box
 # ==========================================
 
+# Base64 ≈ 4/3 de la taille décodée ; 2 000 000 caractères ≈ 1,5 Mo décodé,
+# large marge au-dessus de la sortie réelle de compressImage.js (800px/JPEG
+# 0.6, quelques centaines de Ko), tout en bloquant un payload abusif.
+PHOTO_BASE64_MAX_LENGTH = 2_000_000
+
+
 class BoxCreate(BaseModel):
     """Schéma pour la création d'un panier Too Good To Go."""
     titre: str
@@ -68,13 +74,13 @@ class BoxCreate(BaseModel):
     prix_reduit: int
     heure_recuperation: str
     quantite_dispo: int = Field(..., le=200)
-    photo_base64: Optional[str] = None
+    photo_base64: Optional[str] = Field(None, max_length=PHOTO_BASE64_MAX_LENGTH)
 
 
 class BoxUpdate(BaseModel):
     """Schéma pour la mise à jour partielle d'un panier."""
     titre: Optional[str] = None
-    photo_base64: Optional[str] = None
+    photo_base64: Optional[str] = Field(None, max_length=PHOTO_BASE64_MAX_LENGTH)
     prix_original: Optional[int] = None
     prix_reduit: Optional[int] = None
     quantite_dispo: Optional[int] = Field(None, le=200)
@@ -132,7 +138,7 @@ class CommunityMealCreate(BaseModel):
     zone: str
     adresse_exacte: str
     description: str
-    photo_base64: Optional[str] = None
+    photo_base64: Optional[str] = Field(None, max_length=PHOTO_BASE64_MAX_LENGTH)
 
 class CommunityMealResponse(BaseModel):
     id: int
