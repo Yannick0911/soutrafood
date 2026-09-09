@@ -6,6 +6,8 @@ import { useUI } from '../lib/UIContext'
 import PaymentModal from '../components/PaymentModal'
 import ReservationSuccessModal from '../components/ReservationSuccessModal'
 import Container from '../components/Container'
+import EmptyState from '../components/EmptyState'
+import GhostCard from '../components/GhostCard'
 
 function greeting() {
   return new Date().getHours() < 18 ? 'Bonjour' : 'Bonsoir'
@@ -70,9 +72,17 @@ export default function HomeScreen({ userToken, displayName }) {
       )}
 
       <Container className="pt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-        {loading
-          ? Array.from({ length: 3 }).map((_, i) => <BoxCardSkeleton key={i} />)
-          : boxes.map((box, i) => (
+        {loading ? (
+          Array.from({ length: 3 }).map((_, i) => <BoxCardSkeleton key={i} />)
+        ) : boxes.length === 0 ? (
+          <EmptyState
+            icon={<BagIcon />}
+            title="Pas encore de paniers par ici"
+            subtitle="De nouveaux commerçants rejoignent SoutraFood chaque semaine — reviens bientôt, ou partage l'appli à ton boulanger préféré !"
+          />
+        ) : (
+          <>
+            {boxes.map((box, i) => (
               <BoxCard
                 key={box.id}
                 box={box}
@@ -81,6 +91,9 @@ export default function HomeScreen({ userToken, displayName }) {
                 onReserve={() => setPayingBox(box)}
               />
             ))}
+            {boxes.length <= 3 && <GhostCard message="D'autres commerçants publient chaque jour — reviens voir." />}
+          </>
+        )}
       </Container>
 
       <PaymentModal
@@ -144,6 +157,18 @@ function BoxCard({ box, store, index, onReserve }) {
         </button>
       </div>
     </article>
+  )
+}
+
+function BagIcon() {
+  return (
+    <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M9 7V5a3 3 0 0 1 6 0v2m-9 0h12l1 13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2l1-13Z"
+      />
+    </svg>
   )
 }
 

@@ -5,6 +5,8 @@ import ReservationSuccessModal from '../components/ReservationSuccessModal'
 import compressImage from '../lib/compressImage'
 import { useUI } from '../lib/UIContext'
 import Container from '../components/Container'
+import EmptyState from '../components/EmptyState'
+import GhostCard from '../components/GhostCard'
 import { listCommunityMeals, createCommunityMeal, reserveCommunityMeal } from '../api/communityMeals'
 
 const EMPTY_FORM = { titre: '', quantite_dispo: 1, zone: '', adresse_exacte: '', description: '', photo_base64: null }
@@ -77,9 +79,30 @@ export default function CommunityScreen({ userToken }) {
       )}
 
       <Container className="pt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-        {loading
-          ? Array.from({ length: 2 }).map((_, i) => <MealCardSkeleton key={i} />)
-          : meals.map((meal, i) => <MealCard key={meal.id} meal={meal} index={i} onOpenDetail={() => setDetailMeal(meal)} />)}
+        {loading ? (
+          Array.from({ length: 2 }).map((_, i) => <MealCardSkeleton key={i} />)
+        ) : meals.length === 0 ? (
+          <EmptyState
+            icon={<BowlIcon />}
+            title="Sois le premier à partager un plat"
+            subtitle="Un plat en trop après un repas de famille ? Partage-le gratuitement avec le quartier."
+            action={
+              <button
+                onClick={() => setCreateOpen(true)}
+                className="bg-orange-500 text-white font-bold text-sm px-5 py-2.5 rounded-full hover:bg-orange-600 active:scale-95 transition-all duration-150"
+              >
+                Partager un plat
+              </button>
+            }
+          />
+        ) : (
+          <>
+            {meals.map((meal, i) => (
+              <MealCard key={meal.id} meal={meal} index={i} onOpenDetail={() => setDetailMeal(meal)} />
+            ))}
+            {meals.length <= 3 && <GhostCard message="D'autres voisins partagent chaque jour — reviens voir." />}
+          </>
+        )}
       </Container>
 
       <BottomSheet open={!!detailMeal} onClose={() => setDetailMeal(null)}>
@@ -284,6 +307,14 @@ function CreateMealModal({ open, onClose, onCreated, userToken }) {
         </button>
       </form>
     </Modal>
+  )
+}
+
+function BowlIcon() {
+  return (
+    <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M3 12h18M4 12a8 8 0 0 0 16 0M9 12V8m6 4V8" />
+    </svg>
   )
 }
 
