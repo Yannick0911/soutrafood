@@ -1,0 +1,47 @@
+# Décisions produit/technique — SoutraFood
+
+Journal des décisions qui ne rentrent pas dans un plan de phase (`PLAN_*.md`)
+mais doivent rester traçables. Une entrée par sujet, pas un historique de
+conversation.
+
+---
+
+## Mot de passe oublié
+
+**Contexte** : l'authentification est 100 % téléphone (pas d'email sur
+`User`/`Store`), donc pas de "email de réinitialisation" classique possible
+tel quel.
+
+**Décision (actuelle)** : **Option C — reset manuel via script admin interne.**
+`scripts/admin_reset_password.py`, jamais exposé en HTTP, jamais accessible
+depuis le frontend. Un opérateur avec accès serveur vérifie l'identité
+(nom + téléphone affichés avant confirmation), réutilise le hachage bcrypt
+déjà en place (`get_password_hash` de `main.py`), met à jour la ligne
+correspondante. Aucun self-service pour l'instant.
+
+**Limite assumée** : ne scale pas, charge opérationnelle par reset, et
+nécessite un protocole de vérification d'identité sérieux en dehors du code
+(qui appelle qui, comment on confirme que c'est vraiment le titulaire du
+compte) — le script lui-même ne fait que ce qu'on lui demande, il ne
+remplace pas ce protocole humain.
+
+### Option A — SMS OTP (cible future, une fois un vrai volume le justifie)
+Code à 6 chiffres envoyé par SMS au numéro déjà enregistré, saisi avec le
+nouveau mot de passe. Cohérent avec le modèle d'identité 100 % téléphone,
+pas de nouveau champ requis.
+
+**Point de vigilance déjà signalé, à re-vérifier avant de construire** :
+CinetPay et PayDunya (cités initialement) sont des **agrégateurs de
+paiement**, pas des passerelles SMS — ne pas supposer qu'ils couvrent
+l'envoi de SMS sans l'avoir vérifié dans leur documentation. Fournisseurs
+SMS réellement dédiés à considérer : Africa's Talking, Orange SMS API CI,
+Twilio (couverture CI à confirmer). Nécessite aussi du rate limiting dédié
+sur l'endpoint de demande d'OTP (sinon un tiers peut faire spammer le SMS
+d'un numéro qui n'est pas le sien).
+
+### Option B — Champ email optionnel + lien de réinitialisation
+**Écartée définitivement.** Ne résout pas le problème pour un utilisateur
+qui n'a jamais renseigné d'email (reste bloqué), et le modèle d'identité du
+produit est délibérément téléphone-first — ajouter un canal de
+réinitialisation par email créerait deux parcours d'identité parallèles
+pour un problème qu'Option A résout proprement dans le modèle existant.
