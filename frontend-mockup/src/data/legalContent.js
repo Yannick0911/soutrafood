@@ -9,7 +9,7 @@ export const mentionsLegales = {
   sections: [
     {
       heading: 'Éditeur',
-      body: 'SoutraFood CI — [raison sociale et forme juridique à compléter]. Adresse du siège : [à compléter]. Numéro RCCM : [à compléter].',
+      body: 'SoutraFood CI ([raison sociale et forme juridique à compléter]). Adresse du siège : [à compléter]. Numéro RCCM : [à compléter].',
     },
     {
       heading: 'Directeur de publication',
@@ -51,7 +51,7 @@ export const cgu = {
     },
     {
       heading: 'Résiliation',
-      body: '[Mécanisme de suppression de compte à la demande de l\'utilisateur non encore implémenté dans l\'application — à construire.]',
+      body: '[Mécanisme de suppression de compte à la demande de l\'utilisateur non encore implémenté dans l\'application, reste à construire.]',
     },
   ],
 }
@@ -69,7 +69,7 @@ export const politiqueConfidentialite = {
     },
     {
       heading: 'Durée de conservation',
-      body: "[Durée de rétention non encore définie — à trancher avant mise en production.]",
+      body: "[Durée de rétention non encore définie, à trancher avant mise en production.]",
     },
     {
       heading: 'Partage avec des tiers',
@@ -81,7 +81,7 @@ export const politiqueConfidentialite = {
     },
     {
       heading: 'Droits (accès, rectification, suppression)',
-      body: "[Mécanisme self-service non encore implémenté. En attendant, un reset de mot de passe ou une suppression de compte peut être demandé via le support — voir DECISIONS.md.]",
+      body: "[Mécanisme self-service non encore implémenté. En attendant, un reset de mot de passe ou une suppression de compte peut être demandé via le support (voir DECISIONS.md).]",
     },
   ],
 }

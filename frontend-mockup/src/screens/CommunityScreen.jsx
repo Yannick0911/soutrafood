@@ -100,7 +100,7 @@ export default function CommunityScreen({ userToken }) {
             {meals.map((meal, i) => (
               <MealCard key={meal.id} meal={meal} index={i} onOpenDetail={() => setDetailMeal(meal)} />
             ))}
-            {meals.length <= 3 && <GhostCard message="D'autres voisins partagent chaque jour — reviens voir." />}
+            {meals.length <= 3 && <GhostCard message="D'autres voisins partagent chaque jour, reviens voir." />}
           </>
         )}
       </Container>

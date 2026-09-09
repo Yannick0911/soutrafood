@@ -57,7 +57,7 @@ export default function PaymentModal({ open, amount, onClose, onConfirm }) {
           </label>
 
           <div className="bg-orange-50 border border-orange-200 rounded-xl p-4 text-sm font-medium text-orange-800">
-            Le contenu exact du panier dépend des invendus du jour du commerçant — c'est le principe du panier
+            Le contenu exact du panier dépend des invendus du jour du commerçant : c'est le principe du panier
             surprise !
           </div>
 

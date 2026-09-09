@@ -181,7 +181,7 @@ export default function AuthScreen({ onAuthenticated }) {
                   Chaque panier sauvé compte.
                 </p>
                 <p className="text-stone-200 text-sm max-w-sm">
-                  SoutraFood connecte les commerçants qui ont des invendus avec les habitants du quartier — et
+                  SoutraFood connecte les commerçants qui ont des invendus avec les habitants du quartier, et
                   permet aux voisins de partager gratuitement leurs propres repas en trop.
                 </p>
               </div>
@@ -198,7 +198,7 @@ export default function AuthScreen({ onAuthenticated }) {
             nourrir à petit prix.
           </p>
           <p>
-            SoutraFood connecte les commerçants qui ont des invendus avec les habitants du quartier — et permet
+            SoutraFood connecte les commerçants qui ont des invendus avec les habitants du quartier, et permet
             aussi aux voisins de partager gratuitement leurs propres repas en trop.
           </p>
         </div>

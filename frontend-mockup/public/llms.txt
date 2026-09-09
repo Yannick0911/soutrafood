@@ -10,7 +10,7 @@ SoutraFood lutte contre le gaspillage alimentaire de deux façons :
 - **Paniers surprise** : les commerçants (boulangeries, restaurants...)
   publient leurs invendus du jour à prix réduit, réservables directement
   dans l'application. Le contenu exact d'un panier dépend des invendus du
-  jour — c'est le principe du panier surprise.
+  jour : c'est le principe du panier surprise.
 - **Le Coin des Voisins** : les particuliers partagent gratuitement leurs
   repas en trop avec les habitants de leur quartier. L'adresse exacte de
   retrait n'est révélée qu'après confirmation de la réservation.
@@ -18,4 +18,4 @@ SoutraFood lutte contre le gaspillage alimentaire de deux façons :
 Le produit est actuellement en version bêta (application web), zone
 couverte : Abidjan, Côte d'Ivoire. Ce fichier restera minimal tant que
 l'application n'a pas de pages séparées avec de vraies URLs à référencer
-(pas de routeur à ce jour) — il sera enrichi une fois ce chantier traité.
+(pas de routeur à ce jour). Il sera enrichi une fois ce chantier traité.

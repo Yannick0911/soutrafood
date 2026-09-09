@@ -12,7 +12,7 @@ export default function LegalModal({ open, onClose, document }) {
       <ModalHeader title={document.title} onClose={onClose} />
       <div className="p-6 space-y-5">
         <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm font-semibold text-amber-800">
-          Document provisoire — en cours de rédaction, ne constitue pas un engagement juridique final.
+          Document provisoire, en cours de rédaction : il ne constitue pas un engagement juridique final.
         </div>
         {document.sections.map((section) => (
           <div key={section.heading}>

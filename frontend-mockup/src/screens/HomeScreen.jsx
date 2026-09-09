@@ -78,7 +78,7 @@ export default function HomeScreen({ userToken, displayName }) {
           <EmptyState
             icon={<BagIcon />}
             title="Pas encore de paniers par ici"
-            subtitle="De nouveaux commerçants rejoignent SoutraFood chaque semaine — reviens bientôt, ou partage l'appli à ton boulanger préféré !"
+            subtitle="De nouveaux commerçants rejoignent SoutraFood chaque semaine. Reviens bientôt, ou partage l'appli à ton boulanger préféré !"
           />
         ) : (
           <>
@@ -91,7 +91,7 @@ export default function HomeScreen({ userToken, displayName }) {
                 onReserve={() => setPayingBox(box)}
               />
             ))}
-            {boxes.length <= 3 && <GhostCard message="D'autres commerçants publient chaque jour — reviens voir." />}
+            {boxes.length <= 3 && <GhostCard message="D'autres commerçants publient chaque jour, reviens voir." />}
           </>
         )}
       </Container>
