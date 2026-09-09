@@ -1,10 +1,45 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SoutraFood — Maquette</title>
+    <title>SoutraFood — Anti-gaspillage alimentaire à Abidjan</title>
+    <meta
+      name="description"
+      content="SoutraFood connecte les commerçants d'Abidjan qui ont des invendus avec les habitants du quartier — paniers surprise à prix réduit, et partage gratuit de repas entre voisins."
+    />
+
+    <!-- Open Graph — priorité réelle vu que le partage se fait très majoritairement via WhatsApp sur ce marché -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="SoutraFood — Anti-gaspillage alimentaire à Abidjan" />
+    <meta
+      property="og:description"
+      content="Des paniers surprise à prix réduit chez les commerçants du quartier, ou des repas partagés gratuitement entre voisins. Rejoignez le mouvement anti-gaspillage à Abidjan."
+    />
+    <meta property="og:image" content="/mock-photos/4.webp" />
+    <meta property="og:locale" content="fr_CI" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="SoutraFood — Anti-gaspillage alimentaire à Abidjan" />
+    <meta
+      name="twitter:description"
+      content="Des paniers surprise à prix réduit chez les commerçants du quartier, ou des repas partagés gratuitement entre voisins."
+    />
+    <meta name="twitter:image" content="/mock-photos/4.webp" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "SoutraFood",
+        "description": "Plateforme anti-gaspillage alimentaire à Abidjan : paniers surprise à prix réduit chez des commerçants partenaires, et partage gratuit de repas entre voisins.",
+        "areaServed": {
+          "@type": "City",
+          "name": "Abidjan"
+        }
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -307,6 +307,19 @@ détecteur, aucun correctif nécessaire.
   rapport `/impeccable critique` ont été corrigées ; un audit exhaustif du
   reste de `text-stone-400` sur fond clair reste à faire (section 5).
 
+### Dette SEO/GEO — bloquée par l'absence de routeur, pas construite maintenant
+Fondations posées (`index.html` : title/meta description/Open Graph/Twitter
+Card/JSON-LD Organization, `robots.txt`, `llms.txt`) — voir résumé du
+chantier SEO/GEO. Explicitement **pas construits** tant qu'il n'y a pas de
+routeur pour donner une vraie URL à chaque page/panier/plat :
+- `sitemap.xml` — n'a de sens qu'avec plusieurs URLs réelles à lister.
+- Schema.org par panier/produit (`Product`/`Offer` structurés
+  individuellement) — nécessite une URL canonique par panier, inexistante
+  en SPA à point d'entrée unique.
+- `llms.txt` enrichi avec une liste de pages — même blocage.
+
+À reprendre quand cette dette (absence de routeur) sera traitée, pas avant.
+
 ### Dette découverte pendant la migration frontend (Phase 3, `PLAN_MIGRATION_FRONTEND.md`)
 - **Route manquante : `GET /stores/me/orders/`.** Le dashboard partenaire
   (`StoreDashboard.jsx`) affichait en maquette trois indicateurs dérivés des
