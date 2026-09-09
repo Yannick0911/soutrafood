@@ -1,15 +1,25 @@
+import os
+
+from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-# URL de connexion à la base de données SQLite pour l'environnement de développement local
-SQLALCHEMY_DATABASE_URL = "sqlite:///./soutrafood_v2.db"
+load_dotenv()
 
-# Création du moteur de base de données (engine)
-# L'argument connect_args={"check_same_thread": False} est obligatoire pour utiliser SQLite 
-# avec FastAPI car FastAPI peut faire transiter des requêtes entre différents threads.
-engine = create_engine(
-    SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False}
+# Pas de valeur par défaut volontairement : un démarrage sans DATABASE_URL doit échouer
+# immédiatement plutôt que d'écrire en silence dans une base locale non prévue.
+SQLALCHEMY_DATABASE_URL = os.environ["DATABASE_URL"]
+
+# check_same_thread est propre à SQLite : FastAPI peut faire transiter une session entre
+# plusieurs threads, ce que le driver SQLite refuse par défaut. L'argument n'existe pas
+# côté psycopg2, d'où la condition sur le dialecte.
+connect_args = (
+    {"check_same_thread": False}
+    if SQLALCHEMY_DATABASE_URL.startswith("sqlite")
+    else {}
 )
+
+engine = create_engine(SQLALCHEMY_DATABASE_URL, connect_args=connect_args)
 
 # Création de la classe SessionLocal qui servira d'usine pour générer nos sessions de base de données
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)

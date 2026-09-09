@@ -34,8 +34,15 @@ class StoreCreate(BaseModel):
     nom: str
     adresse: str
     telephone_gerant: str
+    mot_de_passe: str
     latitude: Optional[float] = None
     longitude: Optional[float] = None
+
+
+class StoreLogin(BaseModel):
+    """Schéma pour la connexion d'un magasin (identifiant = telephone_gerant)."""
+    telephone_gerant: str
+    mot_de_passe: str
 
 
 class StoreResponse(BaseModel):
@@ -56,7 +63,6 @@ class StoreResponse(BaseModel):
 
 class BoxCreate(BaseModel):
     """Schéma pour la création d'un panier Too Good To Go."""
-    store_id: int
     titre: str
     prix_original: int
     prix_reduit: int
@@ -95,7 +101,6 @@ class BoxResponse(BaseModel):
 
 class OrderCreate(BaseModel):
     """Schéma de création basique pour passer une commande."""
-    user_id: int
     box_id: int
 
 
@@ -143,7 +148,6 @@ class CommunityMealResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 class CommunityOrderCreate(BaseModel):
-    user_id: int
     meal_id: int
 
 class CommunityOrderSuccess(BaseModel):

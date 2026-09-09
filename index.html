@@ -711,6 +711,7 @@
     </div>
 
     <!-- Logique JavaScript -->
+    <script src="/static/config.js"></script>
     <script>
         // Fonctions de modales globales
         function toggleModal(id) {
@@ -811,7 +812,7 @@
                     const telephone = document.getElementById('telephone').value;
                     const password = document.getElementById('password').value;
 
-                    const url = isLoginMode ? 'http://127.0.0.1:8000/login/' : 'http://127.0.0.1:8000/users/';
+                    const url = isLoginMode ? `${API_BASE_URL}/login/` : `${API_BASE_URL}/users/`;
                     const payload = isLoginMode
                         ? { telephone: telephone, mot_de_passe: password }
                         : { nom_complet: nom, telephone: telephone, mot_de_passe: password };
@@ -830,8 +831,30 @@
                             throw new Error(errorData.detail || "Erreur lors de l'opération");
                         }
 
-                        const data = await response.json();
-                        localStorage.setItem('soutrafood_user_id', data.id);
+                        let sessionData = await response.json();
+
+                        if (!isLoginMode) {
+                            // POST /users/ ne renvoie pas de token (UserResponse) : on enchaîne une
+                            // connexion automatique pour préserver le comportement "inscrit = connecté".
+                            const loginResponse = await fetch(`${API_BASE_URL}/login/`, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ telephone: telephone, mot_de_passe: password })
+                            });
+
+                            if (!loginResponse.ok) {
+                                // Pas d'échec silencieux, pas de retry automatique : l'utilisateur doit
+                                // savoir que son compte existe déjà et se connecter lui-même.
+                                toggleAuthModal();
+                                showSoutraAlert('Compte créé', "Votre compte a été créé, mais la connexion automatique a échoué. Merci de vous connecter manuellement.");
+                                return;
+                            }
+
+                            sessionData = await loginResponse.json();
+                        }
+
+                        localStorage.setItem('soutrafood_user_id', sessionData.id);
+                        localStorage.setItem('soutrafood_token', sessionData.token);
 
                         toggleAuthModal();
                         btnAuth.textContent = 'Mon Profil';
@@ -853,7 +876,7 @@
                 // Petite simulation de lenteur réseau (500ms) pour admirer le Skeleton Loader
                 await new Promise(r => setTimeout(r, 500));
 
-                const response = await fetch('http://127.0.0.1:8000/boxes/');
+                const response = await fetch(`${API_BASE_URL}/boxes/`);
                 if (!response.ok) {
                     throw new Error(`Erreur serveur: statut ${response.status}`);
                 }
@@ -954,7 +977,7 @@
 
             // Fetch Community Meals
             try {
-                const commRes = await fetch('http://127.0.0.1:8000/community-meals/');
+                const commRes = await fetch(`${API_BASE_URL}/community-meals/`);
                 const commMeals = await commRes.json();
                 const commContainer = document.getElementById('community-container');
                 const loadingComm = document.getElementById('loading-community');
@@ -1064,16 +1087,13 @@
             }
 
             try {
-                const response = await fetch('http://127.0.0.1:8000/orders/', {
+                const response = await fetch(`${API_BASE_URL}/orders/`, {
                     method: 'POST',
                     headers: {
-                        'Content-Type': 'application/json'
+                        'Content-Type': 'application/json',
+                        ...authHeaders('soutrafood_token')
                     },
-                    // Utilisation de l'ID utilisateur réel
-                    body: JSON.stringify({
-                        user_id: parseInt(userId),
-                        box_id: boxId
-                    })
+                    body: JSON.stringify({ box_id: boxId })
                 });
 
                 if (!response.ok) {
@@ -1176,9 +1196,9 @@
             spinner.classList.remove('hidden');
 
             try {
-                const response = await fetch(`http://127.0.0.1:8000/community-meals/?user_id=${userId}`, {
+                const response = await fetch(`${API_BASE_URL}/community-meals/`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', ...authHeaders('soutrafood_token') },
                     body: JSON.stringify(payload)
                 });
 
@@ -1245,10 +1265,10 @@
             document.getElementById('md-spinner').classList.remove('hidden');
 
             try {
-                const response = await fetch('http://127.0.0.1:8000/community-orders/', {
+                const response = await fetch(`${API_BASE_URL}/community-orders/`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ user_id: parseInt(userId), meal_id: mealId })
+                    headers: { 'Content-Type': 'application/json', ...authHeaders('soutrafood_token') },
+                    body: JSON.stringify({ meal_id: mealId })
                 });
 
                 if (!response.ok) {

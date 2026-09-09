@@ -38,14 +38,33 @@
             <h1 class="text-2xl font-extrabold tracking-tighter text-black">
                 SoutraFood Business.
             </h1>
-            <div class="text-xs font-semibold px-3 py-1.5 bg-black text-white rounded-lg shadow-sm tracking-wide">
-                Espace Partenaire
+            <div class="flex items-center gap-3">
+                <div class="text-xs font-semibold px-3 py-1.5 bg-black text-white rounded-lg shadow-sm tracking-wide">
+                    Espace Partenaire
+                </div>
+                <button id="btn-store-logout" onclick="storeLogout()" class="hidden text-xs font-semibold px-3 py-1.5 border border-slate-300 text-slate-600 rounded-lg hover:bg-slate-100">
+                    Déconnexion
+                </button>
             </div>
         </div>
     </header>
 
+    <!-- Écran de connexion partenaire, affiché tant qu'aucun token n'est stocké -->
+    <section id="store-login-screen" class="flex-grow flex items-center justify-center px-6 py-12">
+        <form id="form-store-login" class="w-full max-w-sm bg-white border border-slate-200 rounded-2xl p-8 shadow-sm">
+            <h2 class="text-2xl font-extrabold tracking-tight text-black mb-1">Connexion Partenaire</h2>
+            <p class="text-slate-500 text-sm mb-6">Connectez-vous avec le numéro et le mot de passe de votre commerce.</p>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">Téléphone du gérant</label>
+            <input id="store-login-telephone" type="tel" required class="w-full mb-4 px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-black">
+            <label class="block text-sm font-semibold text-slate-700 mb-1">Mot de passe</label>
+            <input id="store-login-password" type="password" required class="w-full mb-2 px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-black">
+            <p id="store-login-error" class="hidden text-sm text-red-600 mb-2"></p>
+            <button type="submit" class="w-full mt-4 bg-black text-white font-bold py-2.5 rounded-lg hover:bg-slate-800">Se connecter</button>
+        </form>
+    </section>
+
     <!-- Contenu Principal Grid (1 col mobile, 2 cols PC) -->
-    <main class="flex-grow max-w-6xl mx-auto w-full px-6 py-12 grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+    <main id="store-dashboard" class="hidden flex-grow max-w-6xl mx-auto w-full px-6 py-12 grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
         
         <!-- Section Gauche : Création d'un panier -->
         <section>
@@ -203,6 +222,7 @@
     </footer>
 
     <!-- Logique Métier JavaScript -->
+    <script src="/static/config.js"></script>
     <script>
         let globalBoxes = []; // Stockera les paniers du magasin en mémoire
         let editingBoxId = null; // Stockera l'ID du panier en cours de modification (null par défaut)
@@ -248,14 +268,67 @@
             toggleModal('custom-confirm-modal');
         }
 
-        // Simulation d'une identité de magasin connecté (Mvp)
-        const STORE_ID = 1;
-
         const boxesContainer = document.getElementById('my-boxes-container');
         const formCreateBox = document.getElementById('form-create-box');
 
-        // Charger les paniers dès l'ouverture de la page
-        document.addEventListener('DOMContentLoaded', loadMyBoxes);
+        function currentStoreId() {
+            return parseInt(localStorage.getItem('soutrafood_store_id'), 10);
+        }
+
+        function showStoreDashboard() {
+            document.getElementById('store-login-screen').classList.add('hidden');
+            document.getElementById('store-dashboard').classList.remove('hidden');
+            document.getElementById('btn-store-logout').classList.remove('hidden');
+            loadMyBoxes();
+        }
+
+        function showStoreLoginScreen() {
+            document.getElementById('store-login-screen').classList.remove('hidden');
+            document.getElementById('store-dashboard').classList.add('hidden');
+            document.getElementById('btn-store-logout').classList.add('hidden');
+        }
+
+        function storeLogout() {
+            localStorage.removeItem('soutrafood_store_token');
+            localStorage.removeItem('soutrafood_store_id');
+            showStoreLoginScreen();
+        }
+
+        document.getElementById('form-store-login').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const telephone_gerant = document.getElementById('store-login-telephone').value;
+            const mot_de_passe = document.getElementById('store-login-password').value;
+            const errorEl = document.getElementById('store-login-error');
+            errorEl.classList.add('hidden');
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/stores/login/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ telephone_gerant, mot_de_passe })
+                });
+                if (!response.ok) {
+                    const err = await response.json();
+                    throw new Error(err.detail || "Identifiants incorrects");
+                }
+                const data = await response.json();
+                localStorage.setItem('soutrafood_store_token', data.token);
+                localStorage.setItem('soutrafood_store_id', data.id);
+                showStoreDashboard();
+            } catch (error) {
+                errorEl.textContent = error.message;
+                errorEl.classList.remove('hidden');
+            }
+        });
+
+        // Au chargement : dashboard si déjà connecté, sinon écran de connexion.
+        document.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('soutrafood_store_token')) {
+                showStoreDashboard();
+            } else {
+                showStoreLoginScreen();
+            }
+        });
 
         /**
          * Fonction pour récupérer les paniers depuis l'API et les afficher
@@ -265,13 +338,13 @@
                 // Animation de chargement
                 boxesContainer.innerHTML = '<div class="text-center py-10 text-slate-400 text-sm font-semibold animate-pulse">Synchronisation des paniers...</div>';
 
-                const response = await fetch('http://127.0.0.1:8000/boxes/');
+                const response = await fetch(`${API_BASE_URL}/boxes/`);
                 if (!response.ok) throw new Error("Erreur serveur API");
                 
                 const allBoxes = await response.json();
                 
-                // Filtrer pour ne garder que ceux qui appartiennent au STORE_ID local
-                const myBoxes = allBoxes.filter(box => box.store_id === STORE_ID);
+                // Filtrer pour ne garder que ceux qui appartiennent au magasin connecté
+                const myBoxes = allBoxes.filter(box => box.store_id === currentStoreId());
                 globalBoxes = myBoxes;
 
                 // Trier par ID décroissant pour voir les créations les plus récentes en haut
@@ -348,8 +421,9 @@
         function deleteBox(id) {
             showSoutraConfirm("Supprimer le panier", "Êtes-vous sûr de vouloir supprimer définitivement ce panier ?", async () => {
                 try {
-                    const response = await fetch('http://127.0.0.1:8000/boxes/' + id, {
-                        method: 'DELETE'
+                    const response = await fetch(`${API_BASE_URL}/boxes/` + id, {
+                        method: 'DELETE',
+                        headers: authHeaders('soutrafood_store_token')
                     });
                     if (!response.ok) throw new Error("Erreur lors de la suppression");
                     showSoutraAlert("Succès", "Le panier a été supprimé.");
@@ -489,7 +563,6 @@
 
             // Construction du JSON
             const payload = {
-                store_id: STORE_ID,
                 titre: document.getElementById('titre').value.trim(),
                 prix_original: prixOriginal,
                 prix_reduit: prixReduit,
@@ -503,13 +576,14 @@
             }
 
             try {
-                const url = editingBoxId ? `http://127.0.0.1:8000/boxes/${editingBoxId}` : 'http://127.0.0.1:8000/boxes/';
+                const url = editingBoxId ? `${API_BASE_URL}/boxes/${editingBoxId}` : `${API_BASE_URL}/boxes/`;
                 const method = editingBoxId ? 'PUT' : 'POST';
 
                 const response = await fetch(url, {
                     method: method,
                     headers: {
-                        'Content-Type': 'application/json'
+                        'Content-Type': 'application/json',
+                        ...authHeaders('soutrafood_store_token')
                     },
                     body: JSON.stringify(payload)
                 });

@@ -1,10 +1,14 @@
+import os
 import random
 import string
 import asyncio
+from contextlib import asynccontextmanager
 from datetime import datetime, timedelta
 
-from fastapi import FastAPI, Depends, HTTPException, status, Query
+import jwt
+from fastapi import FastAPI, Depends, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 from passlib.context import CryptContext
 from pydantic import BaseModel
@@ -12,21 +16,27 @@ from pydantic import BaseModel
 # Importation du moteur de base de données et de la classe de base des modèles
 from database import engine, get_db
 from models import Base, Store, Box, User, Order, CommunityMeal, CommunityOrder
-from schemas import StoreCreate, StoreResponse, BoxCreate, BoxUpdate, BoxResponse, UserCreate, UserResponse, OrderCreate, OrderResponse, OrderRate, CommunityMealCreate, CommunityMealResponse, CommunityOrderCreate, CommunityOrderSuccess
+from schemas import StoreCreate, StoreResponse, StoreLogin, BoxCreate, BoxUpdate, BoxResponse, UserCreate, UserResponse, OrderCreate, OrderResponse, OrderRate, CommunityMealCreate, CommunityMealResponse, CommunityOrderCreate, CommunityOrderSuccess
 
 # Création de toutes les tables dans la base de données au démarrage
 # Si les tables existent déjà, SQLAlchemy s'assure de ne pas les écraser
 Base.metadata.create_all(bind=engine)
 
-# Initialisation de l'application FastAPI avec un titre personnalisé
-app = FastAPI(title="SoutraFood API")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    task = asyncio.create_task(cleanup_community_meals())
+    yield
+    task.cancel()
 
-# Configuration CORS (Cross-Origin Resource Sharing)
-# Essentiel pour que notre frontend HTML (servi sur un port différent ou via file://) puisse interroger l'API
+# Initialisation de l'application FastAPI avec un titre personnalisé
+app = FastAPI(title="SoutraFood API", lifespan=lifespan)
+
+# Configuration CORS pilotée par CORS_ORIGINS (liste blanche explicite, jamais de wildcard)
+CORS_ORIGINS = os.environ.get("CORS_ORIGINS", "").split(",")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # En developpement, on autorise tout
-    allow_credentials=True,
+    allow_origins=[o.strip() for o in CORS_ORIGINS if o.strip()],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -43,6 +53,71 @@ class UserLogin(BaseModel):
     telephone: str
     mot_de_passe: str
 
+
+# ==========================================
+# JWT — génération et vérification des tokens
+# ==========================================
+
+# Pas de valeur par défaut : une clé de signature manquante doit faire échouer le
+# démarrage immédiatement plutôt que de signer des tokens avec une valeur devinée.
+SECRET_KEY = os.environ["SECRET_KEY"]
+JWT_ALGORITHM = "HS256"
+
+# Pas de mécanisme de rafraîchissement prévu (voir PLAN_AUTH.md section 2.4ter) :
+# durée différenciée entre un usage occasionnel (User) et un usage professionnel
+# quotidien avec des capacités d'écriture plus sensibles (Store).
+USER_TOKEN_EXPIRE_DAYS = 7
+STORE_TOKEN_EXPIRE_HOURS = 24
+
+# auto_error=False : on gère nous-mêmes le cas "pas de token" pour renvoyer 401
+# (le comportement par défaut de HTTPBearer renvoie 403, réservé ici au cas
+# "authentifié mais mauvais type de token").
+bearer_scheme = HTTPBearer(auto_error=False)
+
+
+def create_access_token(subject_id: int, token_type: str, expires_delta: timedelta) -> str:
+    payload = {
+        "sub": str(subject_id),
+        "type": token_type,
+        "exp": datetime.utcnow() + expires_delta,
+    }
+    return jwt.encode(payload, SECRET_KEY, algorithm=JWT_ALGORITHM)
+
+
+def _decode_token(credentials: HTTPAuthorizationCredentials | None) -> dict:
+    if credentials is None:
+        raise HTTPException(status_code=401, detail="Token manquant")
+    try:
+        return jwt.decode(credentials.credentials, SECRET_KEY, algorithms=[JWT_ALGORITHM])
+    except jwt.PyJWTError:
+        raise HTTPException(status_code=401, detail="Token invalide ou expiré")
+
+
+def get_current_user(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    db: Session = Depends(get_db),
+) -> User:
+    payload = _decode_token(credentials)
+    if payload.get("type") != "user":
+        raise HTTPException(status_code=403, detail="Ce token n'est pas un token utilisateur")
+    user = db.query(User).filter(User.id == int(payload["sub"])).first()
+    if not user:
+        raise HTTPException(status_code=401, detail="Utilisateur introuvable")
+    return user
+
+
+def get_current_store(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    db: Session = Depends(get_db),
+) -> Store:
+    payload = _decode_token(credentials)
+    if payload.get("type") != "store":
+        raise HTTPException(status_code=403, detail="Ce token n'est pas un token magasin")
+    store = db.query(Store).filter(Store.id == int(payload["sub"])).first()
+    if not store:
+        raise HTTPException(status_code=401, detail="Magasin introuvable")
+    return store
+
 # Route racine (Root endpoint)
 # Permet de vérifier rapidement que le serveur est bien démarré et fonctionnel
 @app.get("/")
@@ -58,7 +133,9 @@ def root():
 def create_store(store: StoreCreate, db: Session = Depends(get_db)):
     """Crée un nouveau magasin dans la base de données."""
     # Création de l'objet SQLAlchemy (modèle ORM) à partir des données de la requête
-    db_store = Store(**store.model_dump())
+    store_data = store.model_dump()
+    store_data["mot_de_passe_hash"] = get_password_hash(store_data.pop("mot_de_passe"))
+    db_store = Store(**store_data)
     db.add(db_store)
     db.commit()
     db.refresh(db_store)  # Récupère le Store avec son nouvel 'id' généré par la DB
@@ -77,12 +154,12 @@ def get_stores(db: Session = Depends(get_db)):
 # ==========================================
 
 @app.post("/boxes/", response_model=BoxResponse)
-def create_box(box: BoxCreate, db: Session = Depends(get_db)):
-    """Crée un nouveau panier (Box) lié à un magasin."""
+def create_box(box: BoxCreate, current_store: Store = Depends(get_current_store), db: Session = Depends(get_db)):
+    """Crée un nouveau panier (Box) lié au magasin authentifié."""
     if box.prix_reduit >= box.prix_original:
         raise HTTPException(status_code=400, detail="Le prix réduit doit être strictement inférieur au prix original.")
     # Création de l'objet SQLAlchemy (modèle ORM) à partir des données de la requête
-    db_box = Box(**box.model_dump())
+    db_box = Box(**box.model_dump(), store_id=current_store.id)
     db.add(db_box)
     db.commit()
     db.refresh(db_box)  # Récupère le Box avec son nouvel 'id' généré par la DB
@@ -97,12 +174,14 @@ def get_boxes(db: Session = Depends(get_db)):
 
 
 @app.put("/boxes/{box_id}", response_model=BoxResponse)
-def update_box(box_id: int, box_update: BoxUpdate, db: Session = Depends(get_db)):
-    """Modifie un panier existant."""
+def update_box(box_id: int, box_update: BoxUpdate, current_store: Store = Depends(get_current_store), db: Session = Depends(get_db)):
+    """Modifie un panier existant, réservé au magasin propriétaire."""
     db_box = db.query(Box).filter(Box.id == box_id).first()
     if not db_box:
         raise HTTPException(status_code=404, detail="Panier introuvable")
-    
+    if db_box.store_id != current_store.id:
+        raise HTTPException(status_code=403, detail="Ce panier n'appartient pas à ce magasin")
+
     update_data = box_update.model_dump(exclude_unset=True)
     
     # Validation logique des prix si on les met à jour
@@ -121,12 +200,14 @@ def update_box(box_id: int, box_update: BoxUpdate, db: Session = Depends(get_db)
 
 
 @app.delete("/boxes/{box_id}")
-def delete_box(box_id: int, db: Session = Depends(get_db)):
-    """Supprime un panier de la plateforme."""
+def delete_box(box_id: int, current_store: Store = Depends(get_current_store), db: Session = Depends(get_db)):
+    """Supprime un panier de la plateforme, réservé au magasin propriétaire."""
     db_box = db.query(Box).filter(Box.id == box_id).first()
     if not db_box:
         raise HTTPException(status_code=404, detail="Panier introuvable")
-    
+    if db_box.store_id != current_store.id:
+        raise HTTPException(status_code=403, detail="Ce panier n'appartient pas à ce magasin")
+
     db.delete(db_box)
     db.commit()
     return {"message": "Panier supprimé avec succès"}
@@ -158,10 +239,10 @@ def create_user(user: UserCreate, db: Session = Depends(get_db)):
     return db_user
 
 
-@app.get("/users/", response_model=list[UserResponse])
-def get_users(db: Session = Depends(get_db)):
-    """Renvoie la liste de tous les utilisateurs inscrits."""
-    return db.query(User).all()
+@app.get("/users/me", response_model=UserResponse)
+def get_my_user(current_user: User = Depends(get_current_user)):
+    """Renvoie les informations de l'utilisateur authentifié."""
+    return current_user
 
 
 @app.post("/login/")
@@ -170,8 +251,20 @@ def login(user: UserLogin, db: Session = Depends(get_db)):
     db_user = db.query(User).filter(User.telephone == user.telephone).first()
     if not db_user or not verify_password(user.mot_de_passe, db_user.mot_de_passe_hash):
         raise HTTPException(status_code=401, detail="Identifiants incorrects")
-    
-    return {"id": db_user.id, "telephone": db_user.telephone, "nom_complet": db_user.nom_complet}
+
+    token = create_access_token(db_user.id, "user", timedelta(days=USER_TOKEN_EXPIRE_DAYS))
+    return {"id": db_user.id, "telephone": db_user.telephone, "nom_complet": db_user.nom_complet, "token": token}
+
+
+@app.post("/stores/login/")
+def store_login(store: StoreLogin, db: Session = Depends(get_db)):
+    """Connecte un magasin partenaire et vérifie son mot de passe."""
+    db_store = db.query(Store).filter(Store.telephone_gerant == store.telephone_gerant).first()
+    if not db_store or not verify_password(store.mot_de_passe, db_store.mot_de_passe_hash):
+        raise HTTPException(status_code=401, detail="Identifiants incorrects")
+
+    token = create_access_token(db_store.id, "store", timedelta(hours=STORE_TOKEN_EXPIRE_HOURS))
+    return {"id": db_store.id, "nom": db_store.nom, "token": token}
 
 
 # ==========================================
@@ -179,7 +272,7 @@ def login(user: UserLogin, db: Session = Depends(get_db)):
 # ==========================================
 
 @app.post("/orders/", response_model=OrderResponse)
-def create_order(order: OrderCreate, db: Session = Depends(get_db)):
+def create_order(order: OrderCreate, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     """
     Logique métier d'une commande :
     1. Validation du panier (existe-t-il ? reste-t-il du stock ?).
@@ -189,21 +282,21 @@ def create_order(order: OrderCreate, db: Session = Depends(get_db)):
     """
     # 1. On cherche la boite correspondante
     box = db.query(Box).filter(Box.id == order.box_id).first()
-    
+
     # 2. Vérification de la disponibilité
     if not box or box.quantite_dispo < 1:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, 
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail="Panier non disponible ou épuisé"
         )
-        
+
     # 3. Génération du code de validation à 6 caractères (lettres majuscules + chiffres)
     caracteres = string.ascii_uppercase + string.digits
     code_secret = ''.join(random.choices(caracteres, k=6))
-    
+
     # 4. Création de la commande
     db_order = Order(
-        user_id=order.user_id,
+        user_id=current_user.id,
         box_id=order.box_id,
         code_validation=code_secret
     )
@@ -218,19 +311,21 @@ def create_order(order: OrderCreate, db: Session = Depends(get_db)):
     return db_order
 
 
-@app.get("/orders/", response_model=list[OrderResponse])
-def get_orders(db: Session = Depends(get_db)):
-    """Liste l'historique complet de toutes les commandes passées."""
-    return db.query(Order).all()
+@app.get("/orders/me", response_model=list[OrderResponse])
+def get_my_orders(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Liste les commandes de l'utilisateur authentifié."""
+    return db.query(Order).filter(Order.user_id == current_user.id).all()
 
 
 @app.post("/orders/{order_id}/rate", response_model=OrderResponse)
-def rate_order(order_id: int, order_rate: OrderRate, db: Session = Depends(get_db)):
-    """Permet d'ajouter ou mettre à jour la note d'une commande."""
+def rate_order(order_id: int, order_rate: OrderRate, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Permet d'ajouter ou mettre à jour la note d'une commande, réservé au propriétaire."""
     order = db.query(Order).filter(Order.id == order_id).first()
     if not order:
         raise HTTPException(status_code=404, detail="Commande introuvable")
-    
+    if order.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Cette commande n'appartient pas à cet utilisateur")
+
     order.note = order_rate.note
     db.commit()
     db.refresh(order)
@@ -242,13 +337,8 @@ def rate_order(order_id: int, order_rate: OrderRate, db: Session = Depends(get_d
 # ==========================================
 
 @app.post("/community-meals/", response_model=CommunityMealResponse)
-def create_community_meal(meal: CommunityMealCreate, user_id: int = Query(...), db: Session = Depends(get_db)):
-    # Vérifier que l'utilisateur existe
-    db_user = db.query(User).filter(User.id == user_id).first()
-    if not db_user:
-        raise HTTPException(status_code=404, detail="Utilisateur introuvable")
-
-    db_meal = CommunityMeal(**meal.model_dump(), user_id=user_id)
+def create_community_meal(meal: CommunityMealCreate, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    db_meal = CommunityMeal(**meal.model_dump(), user_id=current_user.id)
     db.add(db_meal)
     db.commit()
     db.refresh(db_meal)
@@ -259,36 +349,31 @@ def get_community_meals(db: Session = Depends(get_db)):
     return db.query(CommunityMeal).filter(CommunityMeal.quantite_dispo > 0).order_by(CommunityMeal.id.desc()).all()
 
 @app.post("/community-orders/", response_model=CommunityOrderSuccess)
-def create_community_order(order: CommunityOrderCreate, db: Session = Depends(get_db)):
-    # Vérifier si l'utilisateur existe
-    db_user = db.query(User).filter(User.id == order.user_id).first()
-    if not db_user:
-        raise HTTPException(status_code=404, detail="Utilisateur introuvable")
-        
+def create_community_order(order: CommunityOrderCreate, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     # Vérifier si le plat existe
     db_meal = db.query(CommunityMeal).filter(CommunityMeal.id == order.meal_id).first()
     if not db_meal:
         raise HTTPException(status_code=404, detail="Plat introuvable")
-        
+
     # Sécurité: empêcher la réservation de son propre plat
-    if db_meal.user_id == order.user_id:
+    if db_meal.user_id == current_user.id:
         raise HTTPException(status_code=400, detail="Vous ne pouvez pas réserver votre propre plat.")
-        
+
     if db_meal.quantite_dispo <= 0:
         raise HTTPException(status_code=400, detail="Ce plat n'est plus disponible.")
-        
+
     # Décrémenter la quantité
     db_meal.quantite_dispo -= 1
-    
+
     # Si la quantité tombe à 0, marquer la date_fermeture
     if db_meal.quantite_dispo == 0:
         db_meal.date_fermeture = datetime.utcnow()
-        
+
     # Créer le code
     code = ''.join(random.choices(string.ascii_uppercase + string.digits, k=6))
-    
+
     # Créer la réservation
-    db_order = CommunityOrder(user_id=order.user_id, meal_id=order.meal_id, code_validation=code)
+    db_order = CommunityOrder(user_id=current_user.id, meal_id=order.meal_id, code_validation=code)
     db.add(db_order)
     db.commit()
     
@@ -302,14 +387,18 @@ def create_community_order(order: CommunityOrderCreate, db: Session = Depends(ge
     )
 
 @app.delete("/community-meals/{meal_id}")
-def delete_community_meal(meal_id: int, user_id: int = Query(...), db: Session = Depends(get_db)):
+def delete_community_meal(meal_id: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     db_meal = db.query(CommunityMeal).filter(CommunityMeal.id == meal_id).first()
     if not db_meal:
         raise HTTPException(status_code=404, detail="Plat introuvable")
-    
-    if db_meal.user_id != user_id:
+
+    if db_meal.user_id != current_user.id:
         raise HTTPException(status_code=403, detail="Non autorisé à supprimer ce plat")
-        
+
+    has_reservations = db.query(CommunityOrder).filter(CommunityOrder.meal_id == meal_id).first() is not None
+    if has_reservations:
+        raise HTTPException(status_code=409, detail="Impossible de supprimer un repas avec des réservations actives")
+
     db.delete(db_meal)
     db.commit()
     return {"message": "Plat supprimé avec succès"}
@@ -330,8 +419,4 @@ async def cleanup_community_meals():
                 for meal in meals_to_clean:
                     meal.photo_base64 = None
                 db.commit()
-
-@app.on_event("startup")
-async def startup_event():
-    asyncio.create_task(cleanup_community_meals())
 

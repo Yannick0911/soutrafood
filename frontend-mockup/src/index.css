@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+/* Palette dérivée de l'existant (index.html/business.html/profile.html) et des
+   photos réelles (assets/hero/*.webp) : orange de marque inchangé, gris
+   réchauffés (stone au lieu de slate), vert olive plutôt que vert "succès"
+   générique. Aucune webfont : stack système pour rester léger sur data mobile. */
+@theme {
+  --color-olive-50: #f5f6ed;
+  --color-olive-100: #e8ebd2;
+  --color-olive-600: #6b7c3f;
+  --color-olive-700: #566331;
+  --color-olive-800: #414a26;
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+  background-color: var(--color-stone-200);
+  color: var(--color-stone-900);
+}
+
+/* Transitions légères (opacity/transform, 150-200ms, CSS pur — pas de
+   librairie JS d'animation) : fondu au changement d'onglet, entrée en
+   cascade des listes, glissement des toasts. */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes stagger-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fade-in 200ms ease-out;
+}
+
+.animate-stagger-in {
+  animation: stagger-in 250ms ease-out backwards;
+}
+
+.animate-toast-in {
+  animation: toast-in 200ms ease-out;
+}
+
+/* Style de champ partagé par tous les formulaires (auth, panier, repas
+   voisin, connexion partenaire) — évite de répéter la même liste d'utilitaires
+   Tailwind dans une quinzaine d'endroits. */
+@layer components {
+  .input {
+    @apply w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none transition-colors;
+  }
+}

@@ -256,6 +256,7 @@
         </div>
     </div>
 
+    <script src="/static/config.js"></script>
     <script>
         function toggleModal(id) {
             const modal = document.getElementById(id);
@@ -378,9 +379,9 @@
             spinner.classList.remove('hidden');
 
             try {
-                const response = await fetch(`http://127.0.0.1:8000/community-meals/?user_id=${userId}`, {
+                const response = await fetch(`${API_BASE_URL}/community-meals/`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', ...authHeaders('soutrafood_token') },
                     body: JSON.stringify(payload)
                 });
 
@@ -407,26 +408,24 @@
         document.addEventListener('DOMContentLoaded', async () => {
             const userId = localStorage.getItem('soutrafood_user_id');
             try {
-                // Fetch User info
-                const usersResponse = await fetch('http://127.0.0.1:8000/users/');
-                const users = await usersResponse.json();
-                const currentUser = users.find(u => u.id === parseInt(userId));
+                // Fetch User info (objet unique, scopé par le token)
+                const userResponse = await fetch(`${API_BASE_URL}/users/me`, {
+                    headers: authHeaders('soutrafood_token')
+                });
+                const currentUser = await userResponse.json();
 
-                if (currentUser) {
+                if (currentUser && currentUser.nom_complet) {
                     document.getElementById('user-name').textContent = currentUser.nom_complet;
                 }
 
-                // Fetch Orders & Boxes
+                // Fetch Orders (déjà scopées par le token) & Boxes (public)
                 const [ordersResponse, boxesResponse] = await Promise.all([
-                    fetch('http://127.0.0.1:8000/orders/'),
-                    fetch('http://127.0.0.1:8000/boxes/')
+                    fetch(`${API_BASE_URL}/orders/me`, { headers: authHeaders('soutrafood_token') }),
+                    fetch(`${API_BASE_URL}/boxes/`)
                 ]);
 
-                const allOrders = await ordersResponse.json();
+                const myOrders = (await ordersResponse.json()).reverse(); // plus récentes en premier
                 const allBoxes = await boxesResponse.json();
-
-                // Filtration et matching
-                const myOrders = allOrders.filter(o => o.user_id === parseInt(userId)).reverse(); // plus récentes en premier
 
                 document.getElementById('loading-orders').remove();
 
@@ -508,7 +507,7 @@
                 if (domTotalMeals) domTotalMeals.textContent = totalMeals;
 
                 // Fetch Community Meals
-                const myMealsRes = await fetch('http://127.0.0.1:8000/community-meals/');
+                const myMealsRes = await fetch(`${API_BASE_URL}/community-meals/`);
                 if (myMealsRes.ok) {
                     const allMeals = await myMealsRes.json();
                     const myMeals = allMeals.filter(m => m.user_id === parseInt(userId));
@@ -572,9 +571,9 @@
             });
 
             try {
-                const response = await fetch(`http://127.0.0.1:8000/orders/${orderId}/rate`, {
+                const response = await fetch(`${API_BASE_URL}/orders/${orderId}/rate`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', ...authHeaders('soutrafood_token') },
                     body: JSON.stringify({ note: note })
                 });
 
@@ -606,10 +605,10 @@
         // Fonction globale pour supprimer un don
         function deleteCommunityMeal(mealId) {
             showSoutraConfirm("Supprimer l'annonce", "Voulez-vous vraiment supprimer ce don ?", async () => {
-                const userId = localStorage.getItem('soutrafood_user_id');
                 try {
-                    const response = await fetch(`http://127.0.0.1:8000/community-meals/${mealId}?user_id=${userId}`, {
-                        method: 'DELETE'
+                    const response = await fetch(`${API_BASE_URL}/community-meals/${mealId}`, {
+                        method: 'DELETE',
+                        headers: authHeaders('soutrafood_token')
                     });
                     if (!response.ok) throw new Error("Erreur lors de la suppression");
                     showSoutraAlert("Succès", "Votre don a été supprimé.", () => {
@@ -626,6 +625,7 @@
             btnLogout.addEventListener('click', () => {
                 showSoutraConfirm('Déconnexion', 'Voulez-vous vraiment vous déconnecter ?', () => {
                     localStorage.removeItem('soutrafood_user_id');
+                    localStorage.removeItem('soutrafood_token');
                     window.location.href = 'index.html';
                 });
             });
