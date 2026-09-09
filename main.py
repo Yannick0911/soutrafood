@@ -320,8 +320,11 @@ def create_order(order: OrderCreate, current_user: User = Depends(get_current_us
     3. Enregistrement de la commande en base.
     4. Décrémentation de la quantité disponible du panier.
     """
-    # 1. On cherche la boite correspondante
-    box = db.query(Box).filter(Box.id == order.box_id).first()
+    # 1. On cherche la boite correspondante, verrouillée pour la durée de la
+    # transaction (SELECT ... FOR UPDATE) : sans ce verrou, deux réservations
+    # concurrentes sur le dernier exemplaire peuvent toutes les deux lire
+    # quantite_dispo=1 avant que l'une des deux ne commite, et survendre.
+    box = db.query(Box).filter(Box.id == order.box_id).with_for_update().first()
 
     # 2. Vérification de la disponibilité
     if not box or box.quantite_dispo < 1:
@@ -395,8 +398,9 @@ def get_community_meals(db: Session = Depends(get_db)):
 
 @app.post("/community-orders/", response_model=CommunityOrderSuccess)
 def create_community_order(order: CommunityOrderCreate, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    # Vérifier si le plat existe
-    db_meal = db.query(CommunityMeal).filter(CommunityMeal.id == order.meal_id).first()
+    # Vérifier si le plat existe, verrouillé pour la durée de la transaction
+    # (même risque de survente concurrente que sur les paniers, voir create_order)
+    db_meal = db.query(CommunityMeal).filter(CommunityMeal.id == order.meal_id).with_for_update().first()
     if not db_meal:
         raise HTTPException(status_code=404, detail="Plat introuvable")
 
