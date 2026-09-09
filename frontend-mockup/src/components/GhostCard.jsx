@@ -3,7 +3,7 @@
 // laissant un vide qui se lit comme cassé plutôt que comme "encore peu rempli".
 export default function GhostCard({ message }) {
   return (
-    <div className="flex flex-col items-center justify-center text-center border-2 border-dashed border-stone-200 rounded-2xl p-6 min-h-[140px] text-stone-400">
+    <div className="animate-stagger-in flex flex-col items-center justify-center text-center border-2 border-dashed border-stone-200 rounded-2xl p-6 min-h-[140px] text-stone-400">
       <p className="text-sm font-medium">{message}</p>
     </div>
   )

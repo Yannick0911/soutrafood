@@ -325,7 +325,9 @@ export default function StoreDashboard({ storeToken, onLogout }) {
 function StatCard({ label, value, small }) {
   return (
     <div className="bg-white rounded-xl border border-stone-200 shadow-sm p-3">
-      <p className={`font-extrabold text-stone-900 ${small ? 'text-sm' : 'text-xl'}`}>{value}</p>
+      <p key={value} className={`animate-stat-pop font-extrabold text-stone-900 ${small ? 'text-sm' : 'text-xl'}`}>
+        {value}
+      </p>
       <p className="text-[11px] text-stone-500 leading-tight mt-0.5">{label}</p>
     </div>
   )

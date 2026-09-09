@@ -175,7 +175,9 @@ function StatCard({ label, value, tone }) {
   }
   return (
     <div className={`rounded-2xl border p-4 shadow-sm ${tones[tone]}`}>
-      <p className="text-xl font-black">{value}</p>
+      <p key={value} className="animate-stat-pop text-xl font-black">
+        {value}
+      </p>
       <p className="text-xs font-bold opacity-80 mt-0.5">{label}</p>
     </div>
   )
