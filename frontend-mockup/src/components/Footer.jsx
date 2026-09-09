@@ -1,10 +1,15 @@
+import { useState } from 'react'
 import Container from './Container'
+import LegalModal from './LegalModal'
+import { mentionsLegales, cgu, politiqueConfidentialite } from '../data/legalContent'
 
 // Pied de page léger, présent sur tous les écrans (pas seulement l'invité) —
 // ancre la page en bas via mt-auto plutôt que de laisser un vide gris
 // indéfini sur les pages courtes (profil, dashboard). Registre "Operate" :
 // utilitaire et discret, pas un pavé marketing.
 export default function Footer({ extraBottomPadding = false }) {
+  const [openDoc, setOpenDoc] = useState(null)
+
   return (
     <footer className={`mt-auto border-t border-stone-200 bg-white ${extraBottomPadding ? 'pb-20' : ''}`}>
       <Container className="py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
@@ -22,11 +27,19 @@ export default function Footer({ extraBottomPadding = false }) {
           <a href="#" className="hover:text-orange-500 transition-colors">
             Devenir partenaire
           </a>
-          <a href="#" className="hover:text-orange-500 transition-colors">
+          <button onClick={() => setOpenDoc(cgu)} className="hover:text-orange-500 transition-colors">
+            CGU
+          </button>
+          <button onClick={() => setOpenDoc(politiqueConfidentialite)} className="hover:text-orange-500 transition-colors">
+            Confidentialité
+          </button>
+          <button onClick={() => setOpenDoc(mentionsLegales)} className="hover:text-orange-500 transition-colors">
             Mentions légales
-          </a>
+          </button>
         </div>
       </Container>
+
+      <LegalModal open={!!openDoc} onClose={() => setOpenDoc(null)} document={openDoc} />
     </footer>
   )
 }
