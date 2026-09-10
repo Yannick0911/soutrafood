@@ -74,3 +74,25 @@ la fenêtre d'exploitation d'un token volé qui n'est jamais déconnecté
 (reste valide jusqu'à expiration naturelle). Pas de rotation de refresh
 token, pas de détection de vol — hors périmètre, déjà tracké dans
 `DETTE.md`.
+
+---
+
+## Seuils de fiabilité Coin des Voisins (PLAN_FIABILITE_VOISINS.md)
+
+**Contexte** : le mécanisme de restriction progressive (réservataires qui ne
+récupèrent pas leurs dons réservés) a besoin de deux valeurs numériques pour
+fonctionner — un seuil de déclenchement et une durée de restriction.
+
+**Décision (actuelle, V1)** : seuil **3 `non_recuperee` sur les 5 dernières
+réservations résolues**, durée de restriction **14 jours**.
+
+**Statut explicite : hypothèses de démarrage, pas un choix définitif.**
+Ces deux valeurs n'ont été calibrées sur aucune donnée d'usage réelle — le
+produit n'a pas encore de volume de réservations de dons pour savoir si
+3/5 est trop strict (décourage des usages occasionnels légitimes : un
+réservataire empêché deux fois de suite pour de bonnes raisons ne devrait
+pas basculer en restriction) ou trop laxiste (ne protège pas vraiment les
+donneurs contre les no-show répétés). **À recalibrer explicitement une fois
+qu'un vrai volume de réservations existe** — ne pas traiter ces chiffres
+comme validés par un choix produit définitif tant que ce recalibrage n'a
+pas eu lieu.
