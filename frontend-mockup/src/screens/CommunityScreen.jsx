@@ -56,7 +56,7 @@ export default function CommunityScreen({ userToken }) {
 
   return (
     <div className="pb-8">
-      <header className="bg-white border-b border-stone-200">
+      <header className="bg-gradient-to-br from-olive-50 via-white to-white border-b border-stone-200">
         <Container className="pt-6 pb-4 flex items-center justify-between gap-3">
           <div>
             <h1 className="text-xl font-extrabold text-stone-900 tracking-tight">Le Coin des Voisins</h1>
@@ -122,7 +122,7 @@ export default function CommunityScreen({ userToken }) {
             <button
               onClick={confirmReservation}
               disabled={reserving}
-              className="w-full bg-orange-500 text-white font-bold py-4 rounded-full shadow-lg hover:bg-orange-600 active:scale-[0.98] transition-all duration-150 disabled:opacity-70"
+              className="w-full bg-olive-600 text-white font-bold py-4 rounded-full shadow-lg hover:bg-olive-700 active:scale-[0.98] transition-all duration-150 disabled:opacity-70"
             >
               {reserving ? 'Réservation...' : 'Confirmer la réservation (gratuit)'}
             </button>
@@ -166,13 +166,13 @@ function MealCard({ meal, index, onOpenDetail }) {
         <p className="text-sm text-stone-500 mt-1 line-clamp-2">{meal.description}</p>
 
         <div className="flex items-center justify-between mt-3">
-          <span className="text-xs font-bold text-orange-700 bg-orange-50 px-2.5 py-1 rounded-full">
+          <span className="text-xs font-bold text-olive-700 bg-olive-50 px-2.5 py-1 rounded-full">
             {meal.quantite_dispo} portion{meal.quantite_dispo > 1 ? 's' : ''} restante
             {meal.quantite_dispo > 1 ? 's' : ''}
           </span>
           <button
             onClick={onOpenDetail}
-            className="text-sm font-bold px-4 py-2 rounded-full bg-stone-900 text-white hover:bg-stone-800 active:scale-95 transition-all duration-150"
+            className="text-sm font-bold px-4 py-2 rounded-full bg-olive-700 text-white hover:bg-olive-800 active:scale-95 transition-all duration-150"
           >
             Voir les détails
           </button>
