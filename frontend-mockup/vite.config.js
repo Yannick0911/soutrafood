@@ -11,12 +11,16 @@ import { defineConfig } from 'vite'
 // à l'API (aucune erreur visible hors console navigateur) — régression
 // découverte en testant le vrai build de production dans un navigateur,
 // pas seulement en vérifiant les en-têtes avec curl.
+// img-src explicite (self + data:) : les photos de paniers/dons sont des
+// data URI (base64), qui héritent sinon de default-src 'self' et sont
+// bloquées en silence — même classe de bug que connect-src ci-dessus,
+// trouvée en écran réel (icône cassée + alt affiché), pas en curl -I.
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Permissions-Policy': 'geolocation=(), camera=(), microphone=()',
   'Content-Security-Policy':
-    "default-src 'self'; connect-src 'self' http://127.0.0.1:8010 http://localhost:8010",
+    "default-src 'self'; connect-src 'self' http://127.0.0.1:8010 http://localhost:8010; img-src 'self' data:",
 }
 
 export default defineConfig({
