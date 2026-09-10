@@ -43,7 +43,7 @@ pas seulement en fin de projet.
 ## Technique
 
 - **Formulaires : `autoComplete` absent, erreurs de validation non associées au champ fautif.** → `ARCHITECTURE_FRONTEND.md` §2 "Manque encore"
-- **Accessibilité modales/toasts : `role`/`aria-modal`/focus trap/`aria-live` absents** (l'Échap, elle, est déjà gérée). → `ARCHITECTURE_FRONTEND.md` §5
+- **Accessibilité modales/toasts : `role`/`aria-modal`/focus trap/`aria-live` absents** (l'Échap, elle, est déjà gérée) — **confirmé empiriquement** par un parcours clavier complet sur le flux de réservation (PaymentModal) le 2026-09-10 : à l'ouverture, le focus reste sur le bouton "Réserver" sous-jacent, et Tab traverse encore 4 boutons de la page derrière la modale avant d'atteindre "Fermer" puis les moyens de paiement — pas seulement suspecté, mesuré. → `ARCHITECTURE_FRONTEND.md` §5
 - **Audit de contraste non exhaustif** — seules 3 instances nommées par le rapport `/impeccable critique` ont été corrigées. → `ARCHITECTURE_FRONTEND.md` §5
 - **`sitemap.xml` et schema.org par panier/plat individuel** — bloqués par l'absence de routeur, pas construits avant. → `ARCHITECTURE_FRONTEND.md` §6 "Dette SEO/GEO"
 - **Isolation des vérifications Playwright contre le Postgres local** — pas de base de test séparée pour l'instant (jugé disproportionné vu le volume actuel de vérifications manuelles) ; process retenu : relancer `scripts/seed_demo_data.py` après toute session de vérification manuelle pour repartir d'un état propre. → `scripts/seed_demo_data.py`
