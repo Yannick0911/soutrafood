@@ -19,6 +19,8 @@ Ce n'est pas encore installable comme une vraie application sur ton téléphone 
 - Numéro : 0701020304
 - Mot de passe : demo1234
 
+(Si jamais tu préfères essayer l'inscription toi-même plutôt que d'utiliser ce compte : ça marche aussi avec un faux numéro et un faux nom, l'appli ne vérifie rien de réel pour l'instant. Mais le compte ci-dessus est plus rapide, pas besoin de remplir un formulaire.)
+
 *Trois choses à essayer :*
 1. Sur l'écran d'accueil ("Paniers"), réserve un panier — tu verras un code et un QR à la fin, comme pour une vraie réservation.
 2. Va dans l'onglet "Voisins" pour voir "Le Coin des Voisins" — des plats partagés gratuitement entre voisins.
