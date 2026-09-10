@@ -117,6 +117,8 @@ class CommunityOrder(Base):
     user_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"), index=True)
     meal_id: Mapped[int] = mapped_column(Integer, ForeignKey("community_meals.id"), index=True)
     code_validation: Mapped[str] = mapped_column(String(6), index=True)
+    statut: Mapped[str] = mapped_column(String, default="en_attente")
+    date_reservation: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
     # Relations
     user: Mapped["User"] = relationship("User", back_populates="community_orders")
