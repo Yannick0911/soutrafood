@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Optional
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 # ==========================================
@@ -70,6 +70,15 @@ class StoreResponse(BaseModel):
 PHOTO_BASE64_MAX_LENGTH = 2_000_000
 
 
+def _validate_photo_base64_prefix(value: Optional[str]) -> Optional[str]:
+    """Vérifie que le champ est bien un data URI image, pas un texte
+    arbitraire détourné dans ce champ (coût quasi nul, en plus de la limite
+    de taille déjà en place)."""
+    if value is not None and not value.startswith("data:image/"):
+        raise ValueError("photo_base64 doit être un data URI image (préfixe 'data:image/')")
+    return value
+
+
 # Bornes alignées sur les min/max/maxLength déjà posés côté formulaire
 # (StoreDashboard.jsx) — sans elles, un appel direct à l'API contourne
 # entièrement la validation HTML5 (quantité/prix négatifs, titre géant).
@@ -88,6 +97,8 @@ class BoxCreate(BaseModel):
     quantite_dispo: int = Field(..., ge=0, le=QUANTITE_BOX_MAX)
     photo_base64: Optional[str] = Field(None, max_length=PHOTO_BASE64_MAX_LENGTH)
 
+    _check_photo_base64 = field_validator("photo_base64")(_validate_photo_base64_prefix)
+
 
 class BoxUpdate(BaseModel):
     """Schéma pour la mise à jour partielle d'un panier."""
@@ -97,6 +108,8 @@ class BoxUpdate(BaseModel):
     prix_reduit: Optional[int] = Field(None, ge=1, le=PRIX_MAX)
     quantite_dispo: Optional[int] = Field(None, ge=0, le=QUANTITE_BOX_MAX)
     heure_recuperation: Optional[str] = Field(None, max_length=HEURE_RECUPERATION_MAX_LENGTH)
+
+    _check_photo_base64 = field_validator("photo_base64")(_validate_photo_base64_prefix)
 
 
 class BoxResponse(BaseModel):
@@ -161,6 +174,8 @@ class CommunityMealCreate(BaseModel):
     adresse_exacte: str = Field(..., max_length=ADRESSE_EXACTE_MAX_LENGTH)
     description: str = Field(..., max_length=DESCRIPTION_MAX_LENGTH)
     photo_base64: Optional[str] = Field(None, max_length=PHOTO_BASE64_MAX_LENGTH)
+
+    _check_photo_base64 = field_validator("photo_base64")(_validate_photo_base64_prefix)
 
 class CommunityMealResponse(BaseModel):
     id: int

@@ -1,3 +1,4 @@
+import logging
 import os
 import random
 import secrets
@@ -27,6 +28,12 @@ from schemas import StoreCreate, StoreResponse, StoreLogin, BoxCreate, BoxUpdate
 # Si les tables existent déjà, SQLAlchemy s'assure de ne pas les écraser
 Base.metadata.create_all(bind=engine)
 
+# Logs structurés minimaux (00-code-quality-core.md §10) : rien n'existait
+# avant, une erreur applicative disparaissait silencieusement. Pas de
+# service centralisé (Sentry) — hors périmètre local, voir DETTE.md.
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+logger = logging.getLogger("soutrafood")
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     task = asyncio.create_task(cleanup_community_meals())
@@ -44,6 +51,7 @@ app.state.limiter = limiter
 
 @app.exception_handler(RateLimitExceeded)
 async def rate_limit_exceeded_handler(request: Request, exc: RateLimitExceeded):
+    logger.warning("Rate limit dépassé pour %s sur %s", get_remote_address(request), request.url.path)
     response = JSONResponse({"detail": "Trop de tentatives, réessayez plus tard."}, status_code=429)
     response.headers["Retry-After"] = "60"
     return response
@@ -73,7 +81,9 @@ async def add_security_headers(request, call_next):
     return response
 
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+# bcrypt__rounds=12 figé explicitement (10-security-checklist.md : coût >= 12)
+# plutôt que de compter sur le défaut actuel de passlib, qui pourrait changer.
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto", bcrypt__rounds=12)
 
 
 def generate_validation_code() -> str:
@@ -129,8 +139,10 @@ def _decode_token(credentials: HTTPAuthorizationCredentials | None, db: Session)
     try:
         payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=[JWT_ALGORITHM])
     except jwt.PyJWTError:
+        logger.warning("Token JWT invalide ou expiré présenté")
         raise HTTPException(status_code=401, detail="Token invalide ou expiré")
     if db.query(RevokedToken).filter(RevokedToken.jti == payload.get("jti")).first():
+        logger.warning("Tentative d'utilisation d'un token révoqué (sub=%s)", payload.get("sub"))
         raise HTTPException(status_code=401, detail="Token révoqué")
     return payload
 

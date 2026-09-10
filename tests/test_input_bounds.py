@@ -94,3 +94,24 @@ def test_create_community_meal_accepts_unicode_and_emoji_in_titre(client):
     payload = {**MEAL_PAYLOAD, "titre": "Attiéké poisson 🐟"}
     response = client.post("/community-meals/", json=payload, headers=auth_headers(token))
     assert response.status_code == 200
+
+
+def test_create_box_rejects_photo_base64_without_data_image_prefix(client):
+    token, _ = register_store(client, telephone_gerant="0700000711")
+    payload = {**BOX_PAYLOAD, "photo_base64": "juste-du-texte-pas-une-image"}
+    response = client.post("/boxes/", json=payload, headers=auth_headers(token))
+    assert response.status_code == 422
+
+
+def test_create_box_accepts_valid_data_image_prefix(client):
+    token, _ = register_store(client, telephone_gerant="0700000712")
+    payload = {**BOX_PAYLOAD, "photo_base64": "data:image/jpeg;base64,AAAA"}
+    response = client.post("/boxes/", json=payload, headers=auth_headers(token))
+    assert response.status_code == 200
+
+
+def test_create_community_meal_rejects_photo_base64_without_data_image_prefix(client):
+    token, _ = register_user(client, telephone="0700000713")
+    payload = {**MEAL_PAYLOAD, "photo_base64": "juste-du-texte-pas-une-image"}
+    response = client.post("/community-meals/", json=payload, headers=auth_headers(token))
+    assert response.status_code == 422
