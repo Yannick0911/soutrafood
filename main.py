@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timedelta
 
 import jwt
-from fastapi import FastAPI, Depends, HTTPException, Request, status
+from fastapi import FastAPI, Depends, HTTPException, Query, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
@@ -180,9 +180,9 @@ def create_store(store: StoreCreate, db: Session = Depends(get_db)):
 
 
 @app.get("/stores/", response_model=list[StoreResponse])
-def get_stores(db: Session = Depends(get_db)):
+def get_stores(skip: int = 0, limit: int = Query(50, le=200), db: Session = Depends(get_db)):
     """Retourne la liste de tous les magasins de la plateforme."""
-    stores = db.query(Store).all()
+    stores = db.query(Store).offset(skip).limit(limit).all()
     return stores
 
 
@@ -204,9 +204,9 @@ def create_box(box: BoxCreate, current_store: Store = Depends(get_current_store)
 
 
 @app.get("/boxes/", response_model=list[BoxResponse])
-def get_boxes(db: Session = Depends(get_db)):
+def get_boxes(skip: int = 0, limit: int = Query(50, le=200), db: Session = Depends(get_db)):
     """Retourne la liste de tous les paniers disponibles sur la plateforme."""
-    boxes = db.query(Box).all()
+    boxes = db.query(Box).offset(skip).limit(limit).all()
     return boxes
 
 
@@ -312,7 +312,13 @@ def store_login(request: Request, store: StoreLogin, db: Session = Depends(get_d
 # ==========================================
 
 @app.post("/orders/", response_model=OrderResponse)
-def create_order(order: OrderCreate, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+@limiter.limit("20/minute")
+def create_order(
+    request: Request,
+    order: OrderCreate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
     """
     Logique métier d'une commande :
     1. Validation du panier (existe-t-il ? reste-t-il du stock ?).
@@ -354,15 +360,32 @@ def create_order(order: OrderCreate, current_user: User = Depends(get_current_us
 
 
 @app.get("/orders/me", response_model=list[OrderResponse])
-def get_my_orders(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def get_my_orders(
+    skip: int = 0,
+    limit: int = Query(50, le=200),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
     """Liste les commandes de l'utilisateur authentifié."""
-    return db.query(Order).filter(Order.user_id == current_user.id).all()
+    return db.query(Order).filter(Order.user_id == current_user.id).offset(skip).limit(limit).all()
 
 
 @app.get("/stores/me/orders/", response_model=list[OrderResponse])
-def get_my_store_orders(current_store: Store = Depends(get_current_store), db: Session = Depends(get_db)):
+def get_my_store_orders(
+    skip: int = 0,
+    limit: int = Query(50, le=200),
+    current_store: Store = Depends(get_current_store),
+    db: Session = Depends(get_db),
+):
     """Liste les commandes passées sur les paniers du magasin authentifié."""
-    return db.query(Order).join(Box, Order.box_id == Box.id).filter(Box.store_id == current_store.id).all()
+    return (
+        db.query(Order)
+        .join(Box, Order.box_id == Box.id)
+        .filter(Box.store_id == current_store.id)
+        .offset(skip)
+        .limit(limit)
+        .all()
+    )
 
 
 @app.post("/orders/{order_id}/rate", response_model=OrderResponse)
@@ -393,11 +416,24 @@ def create_community_meal(meal: CommunityMealCreate, current_user: User = Depend
     return db_meal
 
 @app.get("/community-meals/", response_model=list[CommunityMealResponse])
-def get_community_meals(db: Session = Depends(get_db)):
-    return db.query(CommunityMeal).filter(CommunityMeal.quantite_dispo > 0).order_by(CommunityMeal.id.desc()).all()
+def get_community_meals(skip: int = 0, limit: int = Query(50, le=200), db: Session = Depends(get_db)):
+    return (
+        db.query(CommunityMeal)
+        .filter(CommunityMeal.quantite_dispo > 0)
+        .order_by(CommunityMeal.id.desc())
+        .offset(skip)
+        .limit(limit)
+        .all()
+    )
 
 @app.post("/community-orders/", response_model=CommunityOrderSuccess)
-def create_community_order(order: CommunityOrderCreate, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+@limiter.limit("20/minute")
+def create_community_order(
+    request: Request,
+    order: CommunityOrderCreate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
     # Vérifier si le plat existe, verrouillé pour la durée de la transaction
     # (même risque de survente concurrente que sur les paniers, voir create_order)
     db_meal = db.query(CommunityMeal).filter(CommunityMeal.id == order.meal_id).with_for_update().first()
