@@ -40,6 +40,11 @@ pas seulement en fin de projet.
 - **Hiérarchie typographique plate sur l'écran Profil.** → `ARCHITECTURE_FRONTEND.md` §6
 - **PWA non construite.** → `PLAN_AUTH.md` §6
 - **2 placeholders SVG sur le Coin des Voisins** (Riz sauce graine maison, Attiéké poisson braisé) en attendant 2 vraies photos à fournir par l'utilisateur — ne pas les remplacer par des images trouvées en ligne sans licence vérifiée. → `scripts/seed_demo_data.py`
+- **Fiabilité du donneur (Coin des Voisins) non traitée** — le mécanisme de fiabilité ne couvre que le no-show du réservataire ; un donneur qui ne prépare pas son plat reste un problème symétrique non traité, aucun moyen pour le réservataire de le signaler. → `PLAN_FIABILITE_VOISINS.md` §6
+- **Points/récompenses, dépôt de garantie, gamification, modération manuelle des cas litigieux** — explicitement écartés du mécanisme de fiabilité du Coin des Voisins. → `PLAN_FIABILITE_VOISINS.md` §6
+- **Escalade progressive de la durée de restriction absente** — une seule durée fixe (14 jours) quel que soit le nombre de récidives, pas de durcissement en cas de récidive. → `PLAN_FIABILITE_VOISINS.md` §6
+- **Verrou anti-correction absent sur `POST /community-orders/{id}/statut`** — le donneur peut modifier un statut déjà renseigné à volonté, risque de griefing (marquer à tort puis "corriger") non traité. → `PLAN_FIABILITE_VOISINS.md` §2, §6
+- **Seuils de fiabilité (3 non-récupérations / 5 réservations résolues, restriction 14 jours) non calibrés sur un usage réel** — hypothèses de démarrage V1, à recalibrer une fois un vrai volume de réservations de dons disponible. → `DECISIONS.md`, `PLAN_FIABILITE_VOISINS.md` §3
 
 ## Technique
 
