@@ -155,7 +155,13 @@ function MealCard({ meal, index, onOpenDetail }) {
       className="bg-white rounded-2xl border border-stone-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 overflow-hidden animate-stagger-in"
       style={{ animationDelay: `${index * 40}ms` }}
     >
-      <img src={meal.photo_base64} alt={meal.titre} className="w-full h-40 object-cover" />
+      <div className="relative">
+        <img src={meal.photo_base64} alt={meal.titre} className="w-full h-40 object-cover" />
+        <span className="absolute top-2 right-2 text-[11px] font-bold text-olive-700 bg-white/90 px-2 py-0.5 rounded-full shadow-sm">
+          {meal.quantite_dispo} portion{meal.quantite_dispo > 1 ? 's' : ''} restante
+          {meal.quantite_dispo > 1 ? 's' : ''}
+        </span>
+      </div>
       <div className="p-3.5">
         <div className="flex items-center gap-2 text-xs text-stone-500 mb-1">
           <span className="font-bold text-olive-700">Un voisin du quartier</span>
@@ -165,11 +171,7 @@ function MealCard({ meal, index, onOpenDetail }) {
         <h2 className="font-bold text-stone-900 leading-snug">{meal.titre}</h2>
         <p className="text-sm text-stone-500 mt-1 line-clamp-2">{meal.description}</p>
 
-        <div className="flex items-center justify-between mt-3">
-          <span className="text-xs font-bold text-olive-700 bg-olive-50 px-2.5 py-1 rounded-full">
-            {meal.quantite_dispo} portion{meal.quantite_dispo > 1 ? 's' : ''} restante
-            {meal.quantite_dispo > 1 ? 's' : ''}
-          </span>
+        <div className="flex justify-end mt-3">
           <button
             onClick={onOpenDetail}
             className="text-sm font-bold px-4 py-2 rounded-full bg-olive-700 text-white hover:bg-olive-800 active:scale-95 transition-all duration-150"

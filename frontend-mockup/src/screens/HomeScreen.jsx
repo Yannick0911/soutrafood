@@ -160,27 +160,31 @@ function BoxCard({ box, store, index, onReserve }) {
 
   return (
     <article
-      className="flex gap-3 bg-white rounded-2xl border border-stone-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 p-3 animate-stagger-in"
+      className="bg-white rounded-2xl border border-stone-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 overflow-hidden animate-stagger-in"
       style={{ animationDelay: `${index * 40}ms` }}
     >
-      <img
-        src={box.photo_base64}
-        alt={box.titre}
-        className={`w-24 h-24 rounded-xl object-cover shrink-0 ${soldOut ? 'grayscale opacity-60' : ''}`}
-      />
-      <div className="flex-1 min-w-0">
+      <div className="relative">
+        <img
+          src={box.photo_base64}
+          alt={box.titre}
+          className={`w-full h-40 object-cover ${soldOut ? 'grayscale opacity-60' : ''}`}
+        />
+        <span
+          className={`absolute top-2 right-2 text-[11px] font-bold px-2 py-0.5 rounded-full shadow-sm ${
+            soldOut ? 'text-stone-600 bg-white/90' : 'text-olive-700 bg-white/90'
+          }`}
+        >
+          {soldOut ? 'Épuisé' : `-${economie}%`}
+        </span>
+      </div>
+      <div className="p-3">
         <p className="text-xs text-stone-500 truncate">{store?.nom}</p>
         <h2 className="font-bold text-stone-900 leading-snug truncate">{box.titre}</h2>
         <p className="text-xs text-stone-500 mt-0.5">Récupération {box.heure_recuperation}</p>
 
-        <div className="flex items-center justify-between mt-2">
-          <div className="flex items-baseline gap-2">
-            <span className="font-extrabold text-orange-500">{formatFcfa(box.prix_reduit)}</span>
-            <span className="text-xs text-stone-400 line-through">{formatFcfa(box.prix_original)}</span>
-          </div>
-          <span className="text-[11px] font-bold text-olive-700 bg-olive-100 px-2 py-0.5 rounded-full">
-            -{economie}%
-          </span>
+        <div className="flex items-baseline gap-2 mt-2">
+          <span className="font-extrabold text-orange-500">{formatFcfa(box.prix_reduit)}</span>
+          <span className="text-xs text-stone-400 line-through">{formatFcfa(box.prix_original)}</span>
         </div>
 
         <button
@@ -217,9 +221,9 @@ function BagIcon() {
 
 function BoxCardSkeleton() {
   return (
-    <div className="flex gap-3 bg-white rounded-2xl border border-stone-200 shadow-sm p-3 animate-pulse">
-      <div className="w-24 h-24 rounded-xl bg-stone-200 shrink-0" />
-      <div className="flex-1 space-y-2 py-1">
+    <div className="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden animate-pulse">
+      <div className="w-full h-40 bg-stone-200" />
+      <div className="p-3 space-y-2">
         <div className="h-2.5 w-1/3 bg-stone-200 rounded" />
         <div className="h-3.5 w-2/3 bg-stone-200 rounded" />
         <div className="h-2.5 w-1/2 bg-stone-200 rounded" />
