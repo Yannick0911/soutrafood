@@ -6,11 +6,17 @@ import { defineConfig } from 'vite'
 // API (main.py) ne protège que les réponses JSON, jamais le document HTML/JS
 // réellement exposé au navigateur — seul `vite preview` sert ce build
 // localement aujourd'hui, d'où ces en-têtes posés ici plutôt qu'ailleurs.
+// connect-src explicite vers l'API locale : sans lui, `default-src 'self'`
+// s'applique aussi aux fetch() et bloque silencieusement tous les appels
+// à l'API (aucune erreur visible hors console navigateur) — régression
+// découverte en testant le vrai build de production dans un navigateur,
+// pas seulement en vérifiant les en-têtes avec curl.
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Permissions-Policy': 'geolocation=(), camera=(), microphone=()',
-  'Content-Security-Policy': "default-src 'self'",
+  'Content-Security-Policy':
+    "default-src 'self'; connect-src 'self' http://127.0.0.1:8010 http://localhost:8010",
 }
 
 export default defineConfig({
