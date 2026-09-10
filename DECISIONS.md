@@ -45,3 +45,32 @@ qui n'a jamais renseigné d'email (reste bloqué), et le modèle d'identité du
 produit est délibérément téléphone-first — ajouter un canal de
 réinitialisation par email créerait deux parcours d'identité parallèles
 pour un problème qu'Option A résout proprement dans le modèle existant.
+
+---
+
+## JWT vs session serveur classique
+
+**Contexte** : `10-security-checklist.md` recommande une session serveur
+classique plutôt qu'un JWT pour une application mono-service comme
+celle-ci (révocation instantanée, pas de secret de signature à protéger).
+L'architecture actuelle (Phase 2, `PLAN_AUTH.md`) utilise un JWT stocké en
+`localStorage`, avec risque documenté : un token volé (XSS) ou simplement
+partagé restait valide jusqu'à expiration (7j/24h), sans aucun moyen de le
+révoquer avant.
+
+**Décision (actuelle)** : **JWT conservé, révocation ajoutée au logout**
+(`PLAN_DURCISSEMENT_LOCAL.md` Checkpoint 13). Pas de migration vers des
+sessions serveur — réécriture disproportionnée pour une démo locale, sans
+gain proportionné au risque réel à ce stade. À la place : chaque token
+porte un `jti` unique, une table `revoked_tokens` (jti, expire_at) est
+vérifiée à chaque requête authentifiée, et `POST /logout/` révoque le
+jeton présenté (user ou store, une seule route). Un clic sur
+"Déconnexion" invalide donc réellement le token côté serveur, pas
+seulement côté navigateur — vérifié en conditions réelles : le même token
+renvoie 401 "Token révoqué" une fois utilisé après déconnexion.
+
+**Limite assumée** : ceci ferme la révocation *au logout explicite*, pas
+la fenêtre d'exploitation d'un token volé qui n'est jamais déconnecté
+(reste valide jusqu'à expiration naturelle). Pas de rotation de refresh
+token, pas de détection de vol — hors périmètre, déjà tracké dans
+`DETTE.md`.
