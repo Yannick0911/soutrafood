@@ -9,7 +9,7 @@ const TABS = [
 // libellé côte à côte) au lieu d'étirer le widget mobile sur un viewport haut.
 export default function BottomNav({ active, onChange }) {
   return (
-    <nav className="fixed bottom-0 inset-x-0 md:static bg-white border-t md:border-t-0 md:border-b border-stone-200 shadow-[0_-2px_8px_rgba(0,0,0,0.04)] md:shadow-none safe-area-bottom flex justify-center">
+    <nav className="fixed bottom-0 inset-x-0 z-50 md:static md:z-auto bg-white border-t md:border-t-0 md:border-b border-stone-200 shadow-[0_-2px_8px_rgba(0,0,0,0.04)] md:shadow-none safe-area-bottom flex justify-center">
       <div className="w-full max-w-md md:max-w-none md:w-auto flex md:gap-1 md:py-2">
         {TABS.map(({ id, label, icon: Icon }) => {
           const isActive = active === id
