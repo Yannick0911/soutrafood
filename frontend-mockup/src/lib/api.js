@@ -17,11 +17,20 @@ export async function apiFetch(path, { method = 'GET', body, token } = {}) {
   const headers = { 'Content-Type': 'application/json' }
   if (token) headers.Authorization = `Bearer ${token}`
 
-  const res = await fetch(`${BASE_URL}${path}`, {
-    method,
-    headers,
-    body: body ? JSON.stringify(body) : undefined,
-  })
+  let res
+  try {
+    res = await fetch(`${BASE_URL}${path}`, {
+      method,
+      headers,
+      body: body ? JSON.stringify(body) : undefined,
+    })
+  } catch {
+    // fetch() rejette (backend injoignable, coupure réseau) avant même de
+    // produire une réponse HTTP — normalisé en ApiError ici, seul point
+    // d'entrée de l'API, plutôt que de laisser chaque écran appelant
+    // deviner comment gérer une TypeError brute.
+    throw new ApiError(0, 'Impossible de contacter le serveur. Vérifiez votre connexion.')
+  }
 
   if (res.status === 401) {
     onUnauthorized()

@@ -41,6 +41,14 @@ describe('apiFetch', () => {
     })
   })
 
+  it('normalise un échec réseau (backend injoignable) en ApiError avec un message clair', async () => {
+    global.fetch.mockRejectedValue(new TypeError('Failed to fetch'))
+    await expect(apiFetch('/boxes/')).rejects.toMatchObject({
+      status: 0,
+      detail: 'Impossible de contacter le serveur. Vérifiez votre connexion.',
+    })
+  })
+
   it('déclenche onUnauthorized sur 401 avant de lever ApiError', async () => {
     const handler = vi.fn()
     setUnauthorizedHandler(handler)
