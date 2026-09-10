@@ -6,6 +6,7 @@ import string
 import asyncio
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta
+from typing import Optional
 
 import jwt
 from fastapi import FastAPI, Depends, HTTPException, Query, Request, status
@@ -23,7 +24,7 @@ from slowapi.errors import RateLimitExceeded
 # Importation du moteur de base de données et de la classe de base des modèles
 from database import engine, get_db
 from models import Base, Store, Box, User, Order, CommunityMeal, CommunityOrder, RevokedToken
-from schemas import StoreCreate, StoreResponse, StoreLogin, BoxCreate, BoxUpdate, BoxResponse, UserCreate, UserResponse, OrderCreate, OrderResponse, OrderRate, CommunityMealCreate, CommunityMealResponse, CommunityOrderCreate, CommunityOrderSuccess
+from schemas import StoreCreate, StoreResponse, StoreLogin, BoxCreate, BoxUpdate, BoxResponse, UserCreate, UserResponse, OrderCreate, OrderResponse, OrderRate, CommunityMealCreate, CommunityMealResponse, CommunityOrderCreate, CommunityOrderSuccess, CommunityOrderStatutUpdate, CommunityOrderRecu
 
 # Création de toutes les tables dans la base de données au démarrage
 # Si les tables existent déjà, SQLAlchemy s'assure de ne pas les écraser
@@ -475,6 +476,31 @@ def get_community_meals(skip: int = 0, limit: int = Query(50, le=200), db: Sessi
         .all()
     )
 
+# Mécanisme de fiabilité, Le Coin des Voisins (PLAN_FIABILITE_VOISINS.md) —
+# valeurs V1 non calibrées sur un usage réel, voir DECISIONS.md.
+RESTRICTION_SEUIL_NON_RECUPEREES = 3
+RESTRICTION_FENETRE = 5
+RESTRICTION_DUREE_JOURS = 14
+
+
+def _restriction_active(user_id: int, db: Session, now: datetime) -> tuple[bool, Optional[datetime]]:
+    """Calculée à la volée à chaque tentative de réservation (Approche A,
+    PLAN_FIABILITE_VOISINS.md §3) : pas de champ de restriction stocké, la
+    restriction se lève d'elle-même par simple écoulement du temps."""
+    recentes = (
+        db.query(CommunityOrder)
+        .filter(CommunityOrder.user_id == user_id, CommunityOrder.statut != "en_attente")
+        .order_by(CommunityOrder.date_reservation.desc())
+        .limit(RESTRICTION_FENETRE)
+        .all()
+    )
+    non_recuperees = [o for o in recentes if o.statut == "non_recuperee"]
+    if len(non_recuperees) < RESTRICTION_SEUIL_NON_RECUPEREES:
+        return False, None
+    restriction_fin = recentes[0].date_reservation + timedelta(days=RESTRICTION_DUREE_JOURS)
+    return now < restriction_fin, restriction_fin
+
+
 @app.post("/community-orders/", response_model=CommunityOrderSuccess)
 @limiter.limit("20/minute")
 def create_community_order(
@@ -483,6 +509,20 @@ def create_community_order(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    # Restriction de fiabilité vérifiée en premier, avant le verrou/contrôle
+    # de stock du plat ciblé : "tu ne peux pas réserver de don en ce moment"
+    # est l'information la plus utile pour un utilisateur restreint,
+    # indépendamment du plat visé (PLAN_FIABILITE_VOISINS.md §3bis).
+    restreint, restriction_fin = _restriction_active(current_user.id, db, datetime.utcnow())
+    if restreint:
+        raise HTTPException(
+            status_code=403,
+            detail={
+                "message": "Vous êtes temporairement restreint sur les réservations de dons suite à plusieurs non-récupérations récentes.",
+                "restreint_jusqu_au": restriction_fin.isoformat(),
+            },
+        )
+
     # Vérifier si le plat existe, verrouillé pour la durée de la transaction
     # (même risque de survente concurrente que sur les paniers, voir create_order)
     db_meal = db.query(CommunityMeal).filter(CommunityMeal.id == order.meal_id).with_for_update().first()
@@ -518,6 +558,61 @@ def create_community_order(
         code_validation=code,
         adresse_exacte=db_meal.adresse_exacte,
         telephone_cuisinier=creator.telephone if creator else "Inconnu"
+    )
+
+@app.get("/community-orders/recus", response_model=list[CommunityOrderRecu])
+def get_received_community_orders(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Réservations reçues sur les dons publiés par l'utilisateur authentifié —
+    corrige la disparition d'un don entièrement réservé de son propre profil
+    (GET /community-meals/ exclut quantite_dispo == 0, voir PLAN_FIABILITE_VOISINS.md §0bis)."""
+    rows = (
+        db.query(CommunityOrder, CommunityMeal, User)
+        .join(CommunityMeal, CommunityOrder.meal_id == CommunityMeal.id)
+        .join(User, CommunityOrder.user_id == User.id)
+        .filter(CommunityMeal.user_id == current_user.id)
+        .order_by(CommunityOrder.date_reservation.desc())
+        .all()
+    )
+    return [
+        CommunityOrderRecu(
+            id=order.id,
+            meal_id=meal.id,
+            meal_titre=meal.titre,
+            reservataire_nom=reservataire.nom_complet,
+            statut=order.statut,
+            date_reservation=order.date_reservation,
+        )
+        for order, meal, reservataire in rows
+    ]
+
+@app.post("/community-orders/{order_id}/statut", response_model=CommunityOrderRecu)
+def set_community_order_statut(
+    order_id: int,
+    update: CommunityOrderStatutUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Le donneur marque une réservation reçue "récupérée" ou "non récupérée".
+    Pas de verrou anti-correction (assumé, PLAN_FIABILITE_VOISINS.md §2)."""
+    db_order = db.query(CommunityOrder).filter(CommunityOrder.id == order_id).first()
+    if not db_order:
+        raise HTTPException(status_code=404, detail="Réservation introuvable")
+
+    db_meal = db.query(CommunityMeal).filter(CommunityMeal.id == db_order.meal_id).first()
+    if not db_meal or db_meal.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Non autorisé à modifier cette réservation")
+
+    db_order.statut = update.statut
+    db.commit()
+
+    reservataire = db.query(User).filter(User.id == db_order.user_id).first()
+    return CommunityOrderRecu(
+        id=db_order.id,
+        meal_id=db_meal.id,
+        meal_titre=db_meal.titre,
+        reservataire_nom=reservataire.nom_complet if reservataire else "Inconnu",
+        statut=db_order.statut,
+        date_reservation=db_order.date_reservation,
     )
 
 @app.delete("/community-meals/{meal_id}")

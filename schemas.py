@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -197,3 +197,20 @@ class CommunityOrderSuccess(BaseModel):
     code_validation: str
     adresse_exacte: str
     telephone_cuisinier: str
+
+
+class CommunityOrderStatutUpdate(BaseModel):
+    """Le donneur marque une réservation reçue — jamais "en_attente" en entrée,
+    seul le système pose ce statut par défaut à la création."""
+    statut: Literal["recuperee", "non_recuperee"]
+
+
+class CommunityOrderRecu(BaseModel):
+    """Une réservation reçue par le donneur sur l'un de ses dons — construite
+    manuellement dans la route (jointure meal + user), pas via from_attributes."""
+    id: int
+    meal_id: int
+    meal_titre: str
+    reservataire_nom: str
+    statut: str
+    date_reservation: datetime
