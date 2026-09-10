@@ -122,7 +122,7 @@ export default function CommunityScreen({ userToken }) {
             <button
               onClick={confirmReservation}
               disabled={reserving}
-              className="w-full bg-olive-600 text-white font-bold py-4 rounded-full shadow-lg hover:bg-olive-700 active:scale-[0.98] transition-all duration-150 disabled:opacity-70"
+              className="w-full bg-olive-700 text-white font-bold py-4 rounded-full shadow-lg hover:bg-olive-800 active:scale-[0.98] transition-all duration-150 disabled:opacity-70"
             >
               {reserving ? 'Réservation...' : 'Confirmer la réservation (gratuit)'}
             </button>
