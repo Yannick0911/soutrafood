@@ -39,6 +39,7 @@ pas seulement en fin de projet.
 - **Différenciation visuelle B2B (dashboard) vs B2C (app consommateur).** → `ARCHITECTURE_FRONTEND.md` §6
 - **Hiérarchie typographique plate sur l'écran Profil.** → `ARCHITECTURE_FRONTEND.md` §6
 - **PWA non construite.** → `PLAN_AUTH.md` §6
+- **2 placeholders SVG sur le Coin des Voisins** (Riz sauce graine maison, Attiéké poisson braisé) en attendant 2 vraies photos à fournir par l'utilisateur — ne pas les remplacer par des images trouvées en ligne sans licence vérifiée. → `scripts/seed_demo_data.py`
 
 ## Technique
 
