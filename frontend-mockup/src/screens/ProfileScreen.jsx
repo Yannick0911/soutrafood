@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { formatFcfa } from '../data/mockData'
 import StatusBadge from '../components/StatusBadge'
 import Container from '../components/Container'
+import ReservationSuccessModal from '../components/ReservationSuccessModal'
 import { useUI } from '../lib/UIContext'
 import { getMe } from '../api/users'
 import { listMyOrders, rateOrder } from '../api/orders'
@@ -16,6 +17,7 @@ export default function ProfileScreen({ userToken, onLogout }) {
   const [myMeals, setMyMeals] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [viewingOrder, setViewingOrder] = useState(null)
 
   function loadProfile() {
     setLoading(true)
@@ -126,7 +128,14 @@ export default function ProfileScreen({ userToken, onLogout }) {
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {orders.map((order, i) => (
-            <OrderCard key={order.id} order={order} box={getBox(order.box_id)} index={i} onRate={rate} />
+            <OrderCard
+              key={order.id}
+              order={order}
+              box={getBox(order.box_id)}
+              index={i}
+              onRate={rate}
+              onView={() => setViewingOrder(order)}
+            />
           ))}
         </div>
       </Container>
@@ -164,6 +173,19 @@ export default function ProfileScreen({ userToken, onLogout }) {
           </div>
         )}
       </Container>
+
+      <ReservationSuccessModal
+        open={!!viewingOrder}
+        title="Code de retrait"
+        subtitle={getBox(viewingOrder?.box_id)?.titre ?? ''}
+        code={viewingOrder?.code_validation}
+        steps={[
+          "Rendez-vous au magasin avant l'heure de fermeture.",
+          'Présentez ce code QR ou le code secret au gérant.',
+          'Régalez-vous et merci pour la planète !',
+        ]}
+        onClose={() => setViewingOrder(null)}
+      />
     </div>
   )
 }
@@ -183,12 +205,15 @@ function StatCard({ label, value, tone }) {
   )
 }
 
-function OrderCard({ order, box, index, onRate }) {
+function OrderCard({ order, box, index, onRate, onView }) {
   if (!box) return null
+
+  const clickable = order.statut === 'en_attente'
 
   return (
     <article
-      className="bg-white rounded-2xl border border-stone-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 p-3 animate-stagger-in"
+      onClick={clickable ? onView : undefined}
+      className={`bg-white rounded-2xl border border-stone-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 p-3 animate-stagger-in ${clickable ? 'cursor-pointer' : ''}`}
       style={{ animationDelay: `${index * 40}ms` }}
     >
       <div className="flex items-start justify-between gap-2">
@@ -204,7 +229,9 @@ function OrderCard({ order, box, index, onRate }) {
           <p className="text-[11px] text-stone-400">Code de retrait</p>
           <p className="font-mono font-bold text-stone-900 tracking-widest">{order.code_validation}</p>
         </div>
-        <StarRating note={order.note} onRate={(note) => onRate(order.id, note)} />
+        <div onClick={(e) => e.stopPropagation()}>
+          <StarRating note={order.note} onRate={(note) => onRate(order.id, note)} />
+        </div>
       </div>
     </article>
   )

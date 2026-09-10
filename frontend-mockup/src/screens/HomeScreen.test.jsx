@@ -4,9 +4,11 @@ import HomeScreen from './HomeScreen'
 import { UIProvider } from '../lib/UIContext'
 import { listBoxes, reserveBox } from '../api/boxes'
 import { listStores } from '../api/stores'
+import { listMyOrders } from '../api/orders'
 
 vi.mock('../api/boxes')
 vi.mock('../api/stores')
+vi.mock('../api/orders')
 
 afterEach(cleanup)
 
@@ -24,6 +26,7 @@ const box = {
 beforeEach(() => {
   vi.clearAllMocks()
   listStores.mockResolvedValue([{ id: 1, nom: 'Boulangerie Test' }])
+  listMyOrders.mockResolvedValue([])
 })
 
 describe('HomeScreen — fraîcheur post-réservation', () => {
@@ -47,4 +50,36 @@ describe('HomeScreen — fraîcheur post-réservation', () => {
 
     await waitFor(() => expect(listBoxes).toHaveBeenCalledTimes(2), { timeout: 4000 })
   }, 8000)
+})
+
+describe('HomeScreen — accès rapide au code de retrait en attente', () => {
+  it('affiche un bandeau et ouvre le code QR quand une commande est en attente', async () => {
+    listBoxes.mockResolvedValue([box])
+    listMyOrders.mockResolvedValue([{ id: 501, box_id: box.id, statut: 'en_attente', code_validation: 'ABC123' }])
+
+    render(
+      <UIProvider>
+        <HomeScreen userToken="tok" displayName="Awa" />
+      </UIProvider>,
+    )
+
+    const banner = await screen.findByRole('button', { name: /1 retrait en attente/ })
+    fireEvent.click(banner)
+
+    expect(await screen.findByText('ABC123')).toBeTruthy()
+  })
+
+  it("n'affiche aucun bandeau sans commande en attente", async () => {
+    listBoxes.mockResolvedValue([box])
+    listMyOrders.mockResolvedValue([{ id: 501, box_id: box.id, statut: 'recuperee', code_validation: 'ABC123' }])
+
+    render(
+      <UIProvider>
+        <HomeScreen userToken="tok" displayName="Awa" />
+      </UIProvider>,
+    )
+
+    await screen.findByRole('button', { name: /Réserver/ })
+    expect(screen.queryByText(/retrait en attente/)).toBeNull()
+  })
 })

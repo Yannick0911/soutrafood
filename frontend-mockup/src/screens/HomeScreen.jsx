@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { formatFcfa } from '../data/mockData'
 import { listBoxes, reserveBox } from '../api/boxes'
 import { listStores } from '../api/stores'
+import { listMyOrders } from '../api/orders'
+import { pendingPickups } from '../lib/pendingPickups'
 import { useUI } from '../lib/UIContext'
 import PaymentModal from '../components/PaymentModal'
 import ReservationSuccessModal from '../components/ReservationSuccessModal'
@@ -16,18 +18,21 @@ function greeting() {
 export default function HomeScreen({ userToken, displayName }) {
   const [boxes, setBoxes] = useState([])
   const [stores, setStores] = useState([])
+  const [orders, setOrders] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [payingBox, setPayingBox] = useState(null)
   const [successCode, setSuccessCode] = useState(null)
+  const [viewingOrder, setViewingOrder] = useState(null)
   const { toast } = useUI()
 
   function loadBoxes() {
     setLoading(true)
-    Promise.all([listBoxes(), listStores()])
-      .then(([boxesData, storesData]) => {
+    Promise.all([listBoxes(), listStores(), listMyOrders(userToken)])
+      .then(([boxesData, storesData, ordersData]) => {
         setBoxes(boxesData)
         setStores(storesData)
+        setOrders(ordersData)
         setError(null)
       })
       .catch((e) => setError(e.detail || 'Impossible de charger les paniers.'))
@@ -35,6 +40,9 @@ export default function HomeScreen({ userToken, displayName }) {
   }
 
   useEffect(loadBoxes, [])
+
+  const pending = pendingPickups(orders)
+  const pendingBox = pending[0] && boxes.find((b) => b.id === pending[0].box_id)
 
   function getStoreById(storeId) {
     return stores.find((store) => store.id === storeId)
@@ -68,6 +76,20 @@ export default function HomeScreen({ userToken, displayName }) {
       {error && (
         <Container className="pt-4">
           <p className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-xl p-4">{error}</p>
+        </Container>
+      )}
+
+      {pending.length > 0 && (
+        <Container className="pt-4">
+          <button
+            onClick={() => setViewingOrder(pending[0])}
+            className="w-full flex items-center justify-between gap-2 bg-orange-500 text-white font-bold text-sm py-3 px-4 rounded-2xl shadow-sm hover:bg-orange-600 active:scale-[0.99] transition-all duration-150"
+          >
+            <span>
+              {pending.length} retrait{pending.length > 1 ? 's' : ''} en attente — voir le code
+            </span>
+            <ChevronIcon />
+          </button>
         </Container>
       )}
 
@@ -115,6 +137,19 @@ export default function HomeScreen({ userToken, displayName }) {
         ]}
         onClose={() => setSuccessCode(null)}
       />
+
+      <ReservationSuccessModal
+        open={!!viewingOrder}
+        title="Code de retrait"
+        subtitle={pendingBox ? pendingBox.titre : ''}
+        code={viewingOrder?.code_validation}
+        steps={[
+          "Rendez-vous au magasin avant l'heure de fermeture.",
+          'Présentez ce code QR ou le code secret au gérant.',
+          'Régalez-vous et merci pour la planète !',
+        ]}
+        onClose={() => setViewingOrder(null)}
+      />
     </div>
   )
 }
@@ -157,6 +192,14 @@ function BoxCard({ box, store, index, onReserve }) {
         </button>
       </div>
     </article>
+  )
+}
+
+function ChevronIcon() {
+  return (
+    <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="m9 6 6 6-6 6" />
+    </svg>
   )
 }
 
