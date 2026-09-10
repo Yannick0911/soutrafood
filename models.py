@@ -97,6 +97,19 @@ class CommunityMeal(Base):
     orders: Mapped[List["CommunityOrder"]] = relationship("CommunityOrder", back_populates="meal")
 
 
+class RevokedToken(Base):
+    """Un jeton JWT révoqué via POST /logout/ (Checkpoint 13,
+    PLAN_DURCISSEMENT_LOCAL.md). expire_at copie l'exp du jeton révoqué,
+    pour permettre une purge future des lignes obsolètes (pas construite
+    ici, volume trop faible pour le justifier dans l'immédiat)."""
+
+    __tablename__ = "revoked_tokens"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    jti: Mapped[str] = mapped_column(String, unique=True, index=True)
+    expire_at: Mapped[datetime] = mapped_column(DateTime)
+
+
 class CommunityOrder(Base):
     __tablename__ = "community_orders"
 

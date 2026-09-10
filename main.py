@@ -1,5 +1,6 @@
 import os
 import random
+import secrets
 import string
 import asyncio
 from contextlib import asynccontextmanager
@@ -19,7 +20,7 @@ from slowapi.errors import RateLimitExceeded
 
 # Importation du moteur de base de données et de la classe de base des modèles
 from database import engine, get_db
-from models import Base, Store, Box, User, Order, CommunityMeal, CommunityOrder
+from models import Base, Store, Box, User, Order, CommunityMeal, CommunityOrder, RevokedToken
 from schemas import StoreCreate, StoreResponse, StoreLogin, BoxCreate, BoxUpdate, BoxResponse, UserCreate, UserResponse, OrderCreate, OrderResponse, OrderRate, CommunityMealCreate, CommunityMealResponse, CommunityOrderCreate, CommunityOrderSuccess
 
 # Création de toutes les tables dans la base de données au démarrage
@@ -116,25 +117,29 @@ def create_access_token(subject_id: int, token_type: str, expires_delta: timedel
     payload = {
         "sub": str(subject_id),
         "type": token_type,
+        "jti": secrets.token_hex(16),
         "exp": datetime.utcnow() + expires_delta,
     }
     return jwt.encode(payload, SECRET_KEY, algorithm=JWT_ALGORITHM)
 
 
-def _decode_token(credentials: HTTPAuthorizationCredentials | None) -> dict:
+def _decode_token(credentials: HTTPAuthorizationCredentials | None, db: Session) -> dict:
     if credentials is None:
         raise HTTPException(status_code=401, detail="Token manquant")
     try:
-        return jwt.decode(credentials.credentials, SECRET_KEY, algorithms=[JWT_ALGORITHM])
+        payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=[JWT_ALGORITHM])
     except jwt.PyJWTError:
         raise HTTPException(status_code=401, detail="Token invalide ou expiré")
+    if db.query(RevokedToken).filter(RevokedToken.jti == payload.get("jti")).first():
+        raise HTTPException(status_code=401, detail="Token révoqué")
+    return payload
 
 
 def get_current_user(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     db: Session = Depends(get_db),
 ) -> User:
-    payload = _decode_token(credentials)
+    payload = _decode_token(credentials, db)
     if payload.get("type") != "user":
         raise HTTPException(status_code=403, detail="Ce token n'est pas un token utilisateur")
     user = db.query(User).filter(User.id == int(payload["sub"])).first()
@@ -147,7 +152,7 @@ def get_current_store(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     db: Session = Depends(get_db),
 ) -> Store:
-    payload = _decode_token(credentials)
+    payload = _decode_token(credentials, db)
     if payload.get("type") != "store":
         raise HTTPException(status_code=403, detail="Ce token n'est pas un token magasin")
     store = db.query(Store).filter(Store.id == int(payload["sub"])).first()
@@ -305,6 +310,19 @@ def store_login(request: Request, store: StoreLogin, db: Session = Depends(get_d
 
     token = create_access_token(db_store.id, "store", timedelta(hours=STORE_TOKEN_EXPIRE_HOURS))
     return {"id": db_store.id, "nom": db_store.nom, "token": token}
+
+
+@app.post("/logout/", status_code=status.HTTP_204_NO_CONTENT)
+def logout(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    db: Session = Depends(get_db),
+):
+    """Révoque le jeton présenté, qu'il s'agisse d'un token user ou store —
+    une seule route pour les deux, le logout n'a pas besoin de connaître le
+    type de compte, juste d'invalider ce jeton précis."""
+    payload = _decode_token(credentials, db)
+    db.add(RevokedToken(jti=payload["jti"], expire_at=datetime.utcfromtimestamp(payload["exp"])))
+    db.commit()
 
 
 # ==========================================

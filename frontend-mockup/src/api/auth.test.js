@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { login, registerUser, storeLogin } from './auth'
+import { login, registerUser, storeLogin, logout } from './auth'
 import { ApiError } from '../lib/api'
 
 beforeEach(() => {
@@ -84,5 +84,14 @@ describe('storeLogin', () => {
       json: async () => ({ detail: 'Identifiants incorrects' }),
     })
     await expect(storeLogin('0708112233', 'mauvais')).rejects.toBeInstanceOf(ApiError)
+  })
+})
+
+describe('logout', () => {
+  it('poste le token sur /logout/', async () => {
+    global.fetch.mockResolvedValue({ ok: true, status: 204, headers: new Headers() })
+    await logout('un-token')
+    expect(global.fetch.mock.calls[0][0]).toContain('/logout/')
+    expect(global.fetch.mock.calls[0][1].headers.Authorization).toBe('Bearer un-token')
   })
 })

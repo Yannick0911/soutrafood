@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { UIProvider, useUI } from './lib/UIContext'
 import { setUnauthorizedHandler } from './lib/api'
+import { logout } from './api/auth'
 import {
   getUserToken,
   getUserName,
@@ -59,6 +60,10 @@ function AppShell() {
   }
 
   function handleClientLogout() {
+    // Révocation best-effort : la déconnexion locale doit réussir même si
+    // le serveur est injoignable, l'utilisateur ne doit jamais rester
+    // bloqué "connecté" à l'écran faute de réseau.
+    logout(userToken).catch(() => {})
     clearUserSession()
     setUserToken(null)
   }
@@ -69,6 +74,7 @@ function AppShell() {
   }
 
   function handleStoreLogout() {
+    logout(storeToken).catch(() => {})
     clearStoreSession()
     setStoreToken(null)
   }
