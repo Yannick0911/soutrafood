@@ -15,3 +15,11 @@ export function reserveCommunityMeal(mealId, token) {
 export function deleteCommunityMeal(mealId, token) {
   return apiFetch(`/community-meals/${mealId}`, { method: 'DELETE', token })
 }
+
+export function listReceivedCommunityOrders(token) {
+  return apiFetch('/community-orders/recus', { token })
+}
+
+export function setCommunityOrderStatut(orderId, statut, token) {
+  return apiFetch(`/community-orders/${orderId}/statut`, { method: 'POST', body: { statut }, token })
+}

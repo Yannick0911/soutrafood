@@ -19,6 +19,7 @@ export default function CommunityScreen({ userToken }) {
   const [reserving, setReserving] = useState(false)
   const [successReservation, setSuccessReservation] = useState(null)
   const [createOpen, setCreateOpen] = useState(false)
+  const [restriction, setRestriction] = useState(null)
   const { toast } = useUI()
 
   function loadMeals() {
@@ -36,13 +37,21 @@ export default function CommunityScreen({ userToken }) {
 
   async function confirmReservation() {
     setReserving(true)
+    setRestriction(null)
     try {
       const result = await reserveCommunityMeal(detailMeal.id, userToken)
       setSuccessReservation(result)
       setDetailMeal(null)
       loadMeals()
     } catch (e) {
-      toast(e.detail || 'Impossible de réserver ce plat.', 'error')
+      // Restriction de fiabilité (PLAN_FIABILITE_VOISINS.md §2) : seule route
+      // de l'API à structurer `detail` en objet plutôt qu'en chaîne — message
+      // dédié dans la fiche, pas le toast d'erreur générique.
+      if (e.status === 403 && e.detail?.restreint_jusqu_au) {
+        setRestriction(e.detail)
+      } else {
+        toast(e.detail || 'Impossible de réserver ce plat.', 'error')
+      }
     } finally {
       setReserving(false)
     }
@@ -105,7 +114,7 @@ export default function CommunityScreen({ userToken }) {
         )}
       </Container>
 
-      <BottomSheet open={!!detailMeal} onClose={() => setDetailMeal(null)}>
+      <BottomSheet open={!!detailMeal} onClose={() => { setDetailMeal(null); setRestriction(null) }}>
         {detailMeal && (
           <div className="p-6 pt-4">
             <img
@@ -119,13 +128,29 @@ export default function CommunityScreen({ userToken }) {
             <p className="text-xs text-stone-500 mb-6">
               L'adresse exacte de retrait vous sera communiquée après confirmation de la réservation.
             </p>
-            <button
-              onClick={confirmReservation}
-              disabled={reserving}
-              className="w-full bg-olive-700 text-white font-bold py-4 rounded-full shadow-lg hover:bg-olive-800 active:scale-[0.98] transition-all duration-150 disabled:opacity-70"
-            >
-              {reserving ? 'Réservation...' : 'Confirmer la réservation (gratuit)'}
-            </button>
+            {restriction ? (
+              <div className="bg-orange-50 border border-orange-100 rounded-2xl p-4 text-sm text-orange-800">
+                <p className="font-bold mb-1">Réservation temporairement indisponible</p>
+                <p>{restriction.message}</p>
+                <p className="mt-2 text-xs text-orange-600">
+                  Réessayez à partir du{' '}
+                  {new Date(restriction.restreint_jusqu_au).toLocaleDateString('fr-FR', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric',
+                  })}
+                  .
+                </p>
+              </div>
+            ) : (
+              <button
+                onClick={confirmReservation}
+                disabled={reserving}
+                className="w-full bg-olive-700 text-white font-bold py-4 rounded-full shadow-lg hover:bg-olive-800 active:scale-[0.98] transition-all duration-150 disabled:opacity-70"
+              >
+                {reserving ? 'Réservation...' : 'Confirmer la réservation (gratuit)'}
+              </button>
+            )}
           </div>
         )}
       </BottomSheet>

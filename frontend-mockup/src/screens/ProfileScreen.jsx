@@ -7,7 +7,7 @@ import { useUI } from '../lib/UIContext'
 import { getMe } from '../api/users'
 import { listMyOrders, rateOrder } from '../api/orders'
 import { listBoxes } from '../api/boxes'
-import { listCommunityMeals, deleteCommunityMeal } from '../api/communityMeals'
+import { listCommunityMeals, deleteCommunityMeal, listReceivedCommunityOrders, setCommunityOrderStatut } from '../api/communityMeals'
 
 export default function ProfileScreen({ userToken, onLogout }) {
   const { confirm, toast } = useUI()
@@ -15,18 +15,26 @@ export default function ProfileScreen({ userToken, onLogout }) {
   const [orders, setOrders] = useState([])
   const [boxes, setBoxes] = useState([])
   const [myMeals, setMyMeals] = useState([])
+  const [receivedOrders, setReceivedOrders] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [viewingOrder, setViewingOrder] = useState(null)
 
   function loadProfile() {
     setLoading(true)
-    Promise.all([getMe(userToken), listMyOrders(userToken), listBoxes(), listCommunityMeals()])
-      .then(([meData, ordersData, boxesData, mealsData]) => {
+    Promise.all([
+      getMe(userToken),
+      listMyOrders(userToken),
+      listBoxes(),
+      listCommunityMeals(),
+      listReceivedCommunityOrders(userToken),
+    ])
+      .then(([meData, ordersData, boxesData, mealsData, receivedData]) => {
         setMe(meData)
         setOrders(ordersData)
         setBoxes(boxesData)
         setMyMeals(mealsData.filter((m) => m.user_id === meData.id))
+        setReceivedOrders(receivedData)
         setError(null)
       })
       .catch((e) => setError(e.detail || 'Impossible de charger votre profil.'))
@@ -51,6 +59,16 @@ export default function ProfileScreen({ userToken, onLogout }) {
       toast('Note enregistrée, merci !')
     } catch (e) {
       toast(e.detail || 'Impossible d\'enregistrer la note.', 'error')
+    }
+  }
+
+  async function markReceivedOrder(order, statut) {
+    try {
+      const updated = await setCommunityOrderStatut(order.id, statut, userToken)
+      setReceivedOrders((prev) => prev.map((o) => (o.id === order.id ? updated : o)))
+      toast(statut === 'recuperee' ? 'Marqué comme récupéré.' : 'Marqué comme non récupéré.')
+    } catch (e) {
+      toast(e.detail || 'Impossible de mettre à jour cette réservation.', 'error')
     }
   }
 
@@ -174,6 +192,49 @@ export default function ProfileScreen({ userToken, onLogout }) {
         )}
       </Container>
 
+      <Container className="pt-6">
+        <h2 className="text-sm font-bold text-stone-500 uppercase tracking-wide mb-2">Réservations reçues</h2>
+        {receivedOrders.length === 0 ? (
+          <p className="text-sm text-stone-500 bg-white border border-stone-200 rounded-xl p-4">
+            Aucune réservation reçue sur vos dons pour l'instant.
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            {receivedOrders.map((order, i) => (
+              <article
+                key={order.id}
+                className="bg-white border border-stone-200 rounded-2xl shadow-sm hover:shadow-md transition-all duration-200 p-4 animate-stagger-in"
+                style={{ animationDelay: `${i * 40}ms` }}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <h3 className="font-bold text-stone-900 truncate">{order.meal_titre}</h3>
+                    <p className="text-sm text-stone-500 truncate">Réservé par {order.reservataire_nom}</p>
+                  </div>
+                  <StatusBadge statut={order.statut} />
+                </div>
+                {order.statut === 'en_attente' && (
+                  <div className="flex gap-2 mt-3 pt-3 border-t border-stone-100">
+                    <button
+                      onClick={() => markReceivedOrder(order, 'recuperee')}
+                      className="flex-1 flex items-center justify-center gap-1.5 text-sm font-bold py-2 rounded-full bg-olive-50 text-olive-800 hover:bg-olive-100 active:scale-95 transition-all duration-150"
+                    >
+                      <CheckIcon /> Récupéré
+                    </button>
+                    <button
+                      onClick={() => markReceivedOrder(order, 'non_recuperee')}
+                      className="flex-1 flex items-center justify-center gap-1.5 text-sm font-bold py-2 rounded-full bg-red-50 text-red-600 hover:bg-red-100 active:scale-95 transition-all duration-150"
+                    >
+                      <XIcon /> Non récupéré
+                    </button>
+                  </div>
+                )}
+              </article>
+            ))}
+          </div>
+        )}
+      </Container>
+
       <ReservationSuccessModal
         open={!!viewingOrder}
         title="Code de retrait"
@@ -266,6 +327,22 @@ function StarIcon({ filled }) {
   return (
     <svg className="w-4 h-4" viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'currentColor'}>
       <path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1L12 2Z" />
+    </svg>
+  )
+}
+
+function CheckIcon() {
+  return (
+    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+  )
+}
+
+function XIcon() {
+  return (
+    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
     </svg>
   )
 }

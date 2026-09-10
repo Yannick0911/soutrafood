@@ -72,3 +72,29 @@ describe('CommunityScreen — fraîcheur post-mutation', () => {
     await waitFor(() => expect(listCommunityMeals).toHaveBeenCalledTimes(2))
   })
 })
+
+describe('CommunityScreen — restriction de fiabilité', () => {
+  it('affiche un message dédié (pas le toast générique) quand la réservation est refusée pour restriction', async () => {
+    listCommunityMeals.mockResolvedValue([meal])
+    reserveCommunityMeal.mockRejectedValue({
+      status: 403,
+      detail: {
+        message: 'Vous êtes temporairement restreint sur les réservations de dons suite à plusieurs non-récupérations récentes.',
+        restreint_jusqu_au: '2026-09-24T10:00:00',
+      },
+    })
+
+    render(
+      <UIProvider>
+        <CommunityScreen userToken="tok" />
+      </UIProvider>,
+    )
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Voir les détails' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Confirmer la réservation (gratuit)' }))
+
+    expect(await screen.findByText(/temporairement restreint/i)).toBeTruthy()
+    // Le bouton de confirmation disparaît au profit du message — pas de double action possible.
+    expect(screen.queryByRole('button', { name: 'Confirmer la réservation (gratuit)' })).toBeNull()
+  })
+})
