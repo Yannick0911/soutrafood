@@ -266,19 +266,25 @@ primaire.
 
 **Audit N+1 — vérifié empiriquement, pas seulement par lecture** : un
 script (`check_n1.py`, scratch, exécuté pendant ce cadrage) a seedé 1
-store, 3 boxes et 5 commandes réparties dessus, activé un listener
+store, 3 boxes et des commandes réparties dessus, activé un listener
 SQLAlchemy `before_cursor_execute` pour compter les requêtes SQL
 réellement émises, puis appelé `GET /orders/me` et
-`GET /stores/me/orders/` via `TestClient`. Résultat mesuré : **2 requêtes
-SQL pour chaque endpoint** (1 pour résoudre l'identité via le token, 1 pour
-la liste elle-même — avec `JOIN` déjà intégré à la requête côté
-`get_my_store_orders`), quel que soit le nombre de commandes retournées.
-Explication : `OrderResponse` n'expose que des champs scalaires
-(`id`, `user_id`, `box_id`, `date_commande`, `statut`, `code_validation`,
-`note`) — aucune relation SQLAlchemy paresseuse (`.box`, `.user`) n'est
-jamais accédée pendant la sérialisation Pydantic, donc aucun N+1 n'est
-possible sur ces deux routes avec le schéma actuel. Rien à corriger ; ce
-constat empirique remplace la relecture de code comme preuve.
+`GET /stores/me/orders/` via `TestClient`. Mesuré une première fois
+pendant le cadrage (avant le Checkpoint 13) : 2 requêtes par endpoint (1
+pour résoudre l'identité via le token, 1 pour la liste). **Remesuré après
+le Checkpoint 13** (révocation JWT), qui a ajouté une vérification
+`RevokedToken` dans `_decode_token` — chiffre mis à jour : **3 requêtes
+SQL constantes par endpoint** (1 vérification de révocation, 1 résolution
+de l'identité, 1 liste elle-même — `JOIN` déjà intégré côté
+`get_my_store_orders`), confirmé identique avec 8 puis 18 commandes en
+base. Explication de la stabilité : `OrderResponse` n'expose que des
+champs scalaires (`id`, `user_id`, `box_id`, `date_commande`, `statut`,
+`code_validation`, `note`) — aucune relation SQLAlchemy paresseuse (`.box`,
+`.user`) n'est jamais accédée pendant la sérialisation Pydantic, donc
+aucun N+1 n'est possible sur ces deux routes avec le schéma actuel. Rien à
+corriger ; ce constat empirique remplace la relecture de code comme
+preuve, et a été revérifié après coup plutôt que laissé obsolète suite au
+Checkpoint 13.
 
 **Fix proposé** : ajouter `index=True` aux colonnes citées dans
 `models.py` (effet immédiat sur une base fraîche via `create_all()`) **et**
