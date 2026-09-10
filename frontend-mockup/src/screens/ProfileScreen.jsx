@@ -149,7 +149,7 @@ export default function ProfileScreen({ userToken, onLogout }) {
                   <h3 className="font-bold text-stone-900 truncate">{meal.titre}</h3>
                   <p className="text-sm text-stone-500">Zone : {meal.zone}</p>
                   <span className="inline-block mt-1 text-xs font-bold text-orange-700 bg-orange-50 px-2 py-0.5 rounded-md">
-                    {meal.quantite_dispo} parts dispo
+                    {meal.quantite_dispo} part{meal.quantite_dispo > 1 ? 's' : ''} dispo
                   </span>
                 </div>
                 <button

@@ -153,7 +153,7 @@ function BoxCard({ box, store, index, onReserve }) {
           onClick={onReserve}
           className="mt-2 w-full text-sm font-bold py-2 rounded-full transition-all duration-150 active:scale-[0.97] bg-stone-900 text-white hover:bg-stone-800 disabled:bg-stone-200 disabled:text-stone-400 disabled:active:scale-100"
         >
-          {soldOut ? 'Épuisé' : `Réserver · ${box.quantite_dispo} restants`}
+          {soldOut ? 'Épuisé' : `Réserver · ${box.quantite_dispo} restant${box.quantite_dispo > 1 ? 's' : ''}`}
         </button>
       </div>
     </article>
