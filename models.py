@@ -32,7 +32,7 @@ class Store(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     nom: Mapped[str] = mapped_column(String)
     adresse: Mapped[str] = mapped_column(String)
-    telephone_gerant: Mapped[str] = mapped_column(String)
+    telephone_gerant: Mapped[str] = mapped_column(String, index=True)
     mot_de_passe_hash: Mapped[str] = mapped_column(String)
     latitude: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
     longitude: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
@@ -64,8 +64,8 @@ class Order(Base):
     __tablename__ = "orders"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
-    user_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"))
-    box_id: Mapped[int] = mapped_column(Integer, ForeignKey("boxes.id"))
+    user_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"), index=True)
+    box_id: Mapped[int] = mapped_column(Integer, ForeignKey("boxes.id"), index=True)
     date_commande: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     statut: Mapped[str] = mapped_column(String, default="en_attente")
     code_validation: Mapped[str] = mapped_column(String(6), index=True)
@@ -82,7 +82,7 @@ class CommunityMeal(Base):
     __tablename__ = "community_meals"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
-    user_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"))
+    user_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"), index=True)
     titre: Mapped[str] = mapped_column(String)
     photo_base64: Mapped[Optional[str]] = mapped_column(String, nullable=True)
     quantite_dispo: Mapped[int] = mapped_column(Integer)
@@ -101,8 +101,8 @@ class CommunityOrder(Base):
     __tablename__ = "community_orders"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
-    user_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"))
-    meal_id: Mapped[int] = mapped_column(Integer, ForeignKey("community_meals.id"))
+    user_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"), index=True)
+    meal_id: Mapped[int] = mapped_column(Integer, ForeignKey("community_meals.id"), index=True)
     code_validation: Mapped[str] = mapped_column(String(6), index=True)
 
     # Relations
