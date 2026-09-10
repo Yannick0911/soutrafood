@@ -22,11 +22,14 @@ DEMO_PASSWORD = "demo1234"
 TABLES = ["community_orders", "community_meals", "orders", "boxes", "users", "stores"]
 
 
+DEMO_PHOTOS_DIR = Path(__file__).resolve().parent / "demo_photos"
+
+
 def _placeholder_photo(color: str) -> str:
-    """Photo de démo générée (SVG en data URI) : aucune vraie photo n'a
-    jamais existé pour ce jeu de données (script à un seul commit). Sans
-    photo_base64, <img> reste sans src et le navigateur affiche l'attribut
-    alt (= titre) à sa place, donnant l'impression d'un titre dupliqué."""
+    """Photo de démo générée (SVG en data URI), utilisée seulement là où
+    aucune vraie photo plausible n'est disponible (ex : plats faits maison
+    des voisins — les seules photos réelles du dépôt sont des photos de
+    boulangerie/pâtisserie, cf. _real_photo)."""
     svg = (
         '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300">'
         f'<rect width="400" height="300" fill="{color}"/>'
@@ -35,6 +38,15 @@ def _placeholder_photo(color: str) -> str:
         "</svg>"
     )
     return "data:image/svg+xml;base64," + base64.b64encode(svg.encode()).decode()
+
+
+def _real_photo(filename: str) -> str:
+    """Vraies photos de boulangerie/pâtisserie récupérées de
+    frontend-mockup/public/mock-photos/ (ancien frontend vanilla), déjà
+    compressées une fois selon le même protocole que compressImage.js
+    (largeur max 800px, JPEG ~60%) et stockées dans scripts/demo_photos/."""
+    data = (DEMO_PHOTOS_DIR / filename).read_bytes()
+    return "data:image/jpeg;base64," + base64.b64encode(data).decode()
 
 
 def wipe():
@@ -84,10 +96,10 @@ def seed():
         db.flush()
 
         boxes = [
-            Box(store_id=stores[0].id, titre="Panier Viennoiseries Surprise", prix_original=4000, prix_reduit=1500, quantite_dispo=3, heure_recuperation="18h30 - 19h30", photo_base64=_placeholder_photo("#c2410c")),
-            Box(store_id=stores[0].id, titre="Panier Pains du Jour", prix_original=2000, prix_reduit=800, quantite_dispo=5, heure_recuperation="19h00 - 20h00", photo_base64=_placeholder_photo("#b45309")),
-            Box(store_id=stores[1].id, titre="Panier Pâtisseries Fines", prix_original=6000, prix_reduit=2500, quantite_dispo=2, heure_recuperation="17h30 - 18h30", photo_base64=_placeholder_photo("#be123c")),
-            Box(store_id=stores[2].id, titre="Panier Snacking Croustillant", prix_original=3000, prix_reduit=1200, quantite_dispo=4, heure_recuperation="20h00 - 21h00", photo_base64=_placeholder_photo("#a16207")),
+            Box(store_id=stores[0].id, titre="Panier Viennoiseries Surprise", prix_original=4000, prix_reduit=1500, quantite_dispo=3, heure_recuperation="18h30 - 19h30", photo_base64=_real_photo("box1.jpg")),
+            Box(store_id=stores[0].id, titre="Panier Pains du Jour", prix_original=2000, prix_reduit=800, quantite_dispo=5, heure_recuperation="19h00 - 20h00", photo_base64=_real_photo("box2.jpg")),
+            Box(store_id=stores[1].id, titre="Panier Pâtisseries Fines", prix_original=6000, prix_reduit=2500, quantite_dispo=2, heure_recuperation="17h30 - 18h30", photo_base64=_real_photo("box3.jpg")),
+            Box(store_id=stores[2].id, titre="Panier Snacking Croustillant", prix_original=3000, prix_reduit=1200, quantite_dispo=4, heure_recuperation="20h00 - 21h00", photo_base64=_real_photo("box4.jpg")),
         ]
         db.add_all(boxes)
 
