@@ -32,7 +32,7 @@ class Store(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     nom: Mapped[str] = mapped_column(String)
     adresse: Mapped[str] = mapped_column(String)
-    telephone_gerant: Mapped[str] = mapped_column(String, index=True)
+    telephone_gerant: Mapped[str] = mapped_column(String, unique=True, index=True)
     mot_de_passe_hash: Mapped[str] = mapped_column(String)
     latitude: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
     longitude: Mapped[Optional[float]] = mapped_column(Float, nullable=True)

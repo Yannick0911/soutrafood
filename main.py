@@ -11,6 +11,7 @@ import jwt
 from fastapi import FastAPI, Depends, HTTPException, Query, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from passlib.context import CryptContext
 from pydantic import BaseModel
@@ -186,12 +187,24 @@ def root():
 @app.post("/stores/", response_model=StoreResponse)
 def create_store(store: StoreCreate, db: Session = Depends(get_db)):
     """Crée un nouveau magasin dans la base de données."""
+    # Vérification des doublons sur le numéro de téléphone (même pattern que create_user)
+    existing_store = db.query(Store).filter(Store.telephone_gerant == store.telephone_gerant).first()
+    if existing_store:
+        raise HTTPException(status_code=400, detail="Ce numéro de téléphone est déjà utilisé.")
+
     # Création de l'objet SQLAlchemy (modèle ORM) à partir des données de la requête
     store_data = store.model_dump()
     store_data["mot_de_passe_hash"] = get_password_hash(store_data.pop("mot_de_passe"))
     db_store = Store(**store_data)
     db.add(db_store)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        # Filet de sécurité contre la fenêtre de course entre la vérification
+        # ci-dessus et le commit (deux inscriptions concurrentes sur le même
+        # numéro) — la contrainte UNIQUE en base tranche, jamais un 500 brut.
+        db.rollback()
+        raise HTTPException(status_code=400, detail="Ce numéro de téléphone est déjà utilisé.")
     db.refresh(db_store)  # Récupère le Store avec son nouvel 'id' généré par la DB
     return db_store
 
@@ -289,7 +302,13 @@ def create_user(request: Request, user: UserCreate, db: Session = Depends(get_db
         mot_de_passe_hash=get_password_hash(user_data["mot_de_passe"])
     )
     db.add(db_user)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        # Même filet de sécurité que create_store : contre la fenêtre de
+        # course entre la vérification ci-dessus et le commit.
+        db.rollback()
+        raise HTTPException(status_code=400, detail="Ce numéro de téléphone est déjà utilisé.")
     db.refresh(db_user)
     return db_user
 
