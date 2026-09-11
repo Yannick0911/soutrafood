@@ -357,7 +357,7 @@ function BoxRow({ box, index, onEdit, onDelete }) {
         <div className="flex gap-1">
           <button
             onClick={onEdit}
-            className="p-1.5 text-stone-400 hover:text-blue-500 hover:bg-blue-50 rounded-lg active:scale-90 transition-all duration-150"
+            className="p-1.5 text-stone-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg active:scale-90 transition-all duration-150"
             title="Modifier"
             aria-label="Modifier ce panier"
           >
@@ -365,7 +365,7 @@ function BoxRow({ box, index, onEdit, onDelete }) {
           </button>
           <button
             onClick={onDelete}
-            className="p-1.5 text-stone-400 hover:text-red-500 hover:bg-red-50 rounded-lg active:scale-90 transition-all duration-150"
+            className="p-1.5 text-stone-500 hover:text-red-600 hover:bg-red-50 rounded-lg active:scale-90 transition-all duration-150"
             title="Supprimer"
             aria-label="Supprimer ce panier"
           >
