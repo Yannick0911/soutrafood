@@ -145,4 +145,101 @@ Design).
 - Logs structurés (pas des `print`/`console.log` bruts en production) —
   format exploitable par un outil de recherche/alerte.
 - Les erreurs applicatives non gérées remontent vers un système de suivi
-  d'erreurs centralisé plutôt que de disparaître dans un log local.
+  d'erreurs centralisé plutôt que de disparaître dans un log local. Stack
+  par défaut recommandée : Sentry (erreurs), Better Stack (disponibilité),
+  PostHog (analytics produit + session replay). Les trois ont un plan
+  gratuit suffisant pour un projet en démarrage — vérifie les limites
+  exactes sur leurs sites au moment de l'intégration, elles évoluent.
+
+## 11. Complétude du code généré
+
+- Interdiction du code tronqué ou placeholder : jamais de
+  `// TODO: implement later`, `// ... reste du code inchangé`, ou
+  équivalent, dans un livrable présenté comme terminé. Le fichier complet
+  et opérationnel est écrit, ou la tâche est explicitement présentée comme
+  partielle.
+- **Diff minimal et propre** : une modification ne touche que les lignes
+  nécessaires à la tâche demandée. Refactoriser du code non lié sans
+  demande explicite n'est pas autorisé — même si l'agent estime que ça
+  l'améliore (voir aussi la règle sur la réécriture globale : jamais de
+  retouche large sans qu'elle soit explicitement demandée et scopée).
+
+## 12. Cas limites obligatoires
+
+Pour toute fonction qui touche à une E/S (réseau, base de données,
+fichier), les cas suivants sont pris en compte explicitement, pas laissés
+à l'implicite : timeout réseau, réponse null/undefined d'une base de
+données, tableau ou liste vide, entrée utilisateur vide ou au format
+inattendu.
+
+## 13. État, cache et performance
+
+- **Hydratation** (frameworks SSR type Next.js) : le rendu serveur et le
+  rendu client doivent produire un résultat identique — un mismatch
+  d'hydratation est un bug à corriger, pas un avertissement à ignorer.
+- **Invalidation de cache** : revalidation explicite et précise plutôt
+  qu'un cache-busting généralisé qui annule le bénéfice du cache.
+- **Hygiène base de données** : ne récupérer que les champs nécessaires à
+  l'opération (jamais de `SELECT *` ni d'inclusion ORM non filtrée) ; les
+  champs utilisés dans les clauses de recherche/tri fréquentes sont
+  indexés.
+
+## 14. Discipline de session longue
+
+Une session de chat qui s'allonge beaucoup (de nombreux fichiers modifiés,
+beaucoup d'allers-retours) dégrade la qualité des réponses de l'agent —
+c'est un phénomène réel, pas une légende. En revanche, ne compte pas sur
+l'agent pour se surveiller lui-même et s'auto-interrompre à un seuil
+précis de tours de conversation : un LLM n'a pas de compteur fiable de ce
+type sur sa propre session, une règle qui le lui demande explicitement a
+de bonnes chances d'être silencieusement ignorée. La pratique qui marche
+réellement, à appliquer toi-même : commit dès qu'un morceau de travail
+cohérent est validé, et ouvre une session fraîche pour la tâche suivante
+plutôt que de laisser une seule conversation s'étirer indéfiniment.
+
+## 15. PROJECT_STATUS.md — mémoire de projet portable entre sessions et outils
+
+Chaque projet maintient un unique fichier `PROJECT_STATUS.md` à sa
+racine — la mémoire de travail que n'importe quelle session future (Claude
+Code, Gemini dans Antigravity, ou l'utilisateur lui-même) doit lire en
+premier avant d'agir, pour ne pas redemander un contexte déjà établi.
+
+- **Ce n'est pas un journal chronologique.** Il ne s'agit pas d'empiler
+  des entrées datées au fil du temps — un tel fichier grossit sans limite
+  et devient trop coûteux à relire, exactement le problème identifié pour
+  `CLAUDE.md` ("lu à chaque message, s'il est trop gros c'est la
+  faillite"). `PROJECT_STATUS.md` est une **photo de l'état actuel** : il
+  se réécrit à chaque mise à jour, il ne s'additionne pas.
+- **Format attendu**, dans cet ordre :
+  ```markdown
+  # PROJECT_STATUS.md
+
+  ## Stack et décisions clés
+  (langage, framework, base de données, hébergement — et le "pourquoi"
+  uniquement si un choix a été debattu et pourrait resurgir)
+
+  ## État actuel
+  (liste courte de faits vérifiables : ce qui fonctionne, ce qui est
+  deployé, ce qui est teste)
+
+  ## En cours
+  (ce qui se travaille activement au moment de la derniere mise a jour)
+
+  ## Bloquant / en attente d'une décision utilisateur
+  (rien de plus frustrant qu'une session qui ignore un point deja
+  identifie comme bloque)
+
+  ## Dernière session
+  (2-3 lignes maximum — pas un compte-rendu detaille, l'historique
+  detaille existe deja dans `git log` et les rapports de phase produits
+  par ailleurs, ne le duplique pas ici)
+  ```
+- **L'historique détaillé existe déjà ailleurs** : `git log` et les
+  rapports d'audit/de phase déjà produits pour ce projet sont la source
+  de vérité pour "qu'est-ce qui s'est passé et quand" — `PROJECT_STATUS.md`
+  ne duplique jamais ce contenu, il pointe dessus si nécessaire.
+- Si un fichier de suivi de projet existe déjà sous un autre nom
+  (`MEMORY.md`, `PROJECT_STATE.md`, etc.), consolide son contenu réel dans
+  `PROJECT_STATUS.md` selon ce format — ne perds aucune information
+  substantielle dans la consolidation, et signale dans le rapport ce qui a
+  été fusionné plutôt que de supprimer l'ancien fichier en silence.
