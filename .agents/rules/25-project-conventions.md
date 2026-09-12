@@ -62,3 +62,25 @@ externe (guides, manifestes, exemples trouvés en ligne) utilise des
 émojis à outrance dans ses propres titres et structures. Ce n'est pas un
 standard à copier dans l'UI d'un projet — uniquement le contenu technique
 de ces sources est à retenir, pas leur mise en forme.
+
+## Couverture du .gitignore contre les caches d'outils de build
+
+À vérifier explicitement à la mise en place de chaque projet, pas
+seulement quand un problème apparaît : les outils de build laissent des
+caches locaux qui ne doivent jamais être suivis par Git, même quand
+`node_modules/` l'est déjà — certains vivent hors de ce dossier ou sont
+générés indépendamment.
+
+- [ ] `node_modules/` (toujours, quel que soit le gestionnaire de
+      paquets).
+- [ ] `.vite/` et `node_modules/.vite/` — cache de pré-bundling de Vite,
+      régénéré à chaque démarrage, reconnaissable à des fichiers du type
+      `nom-du-paquet.js` + `.js.map` accompagnés d'un `_metadata.json`.
+- [ ] `.next/` (Next.js), `.turbo/` (Turborepo), `.parcel-cache/`
+      (Parcel), `dist/`/`build/` (bundlers génériques).
+- [ ] Test de vérification rapide après un premier build/dev local :
+      `git status` ne doit plus rien montrer venant d'un de ces dossiers
+      une fois le `.gitignore` correctement renseigné — un dossier de
+      cache qui réapparaît dans les changements après un `git rm -r
+      --cached` suivi d'un commit signale un `.gitignore` mal placé
+      (mauvais chemin relatif) plutôt qu'un cache légitime.
