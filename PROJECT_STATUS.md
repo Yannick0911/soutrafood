@@ -7,7 +7,7 @@
 `passlib`/`bcrypt`, `slowapi` (rate limiting). Tests : `pytest`
 (111 tests), `locustfile.py` pour la charge.
 
-**Frontend** : `frontend-mockup/` sur Vite (voir `ARCHITECTURE_FRONTEND.md`).
+**Frontend** : `frontend-mockup/` sur Vite (voir `docs/ARCHITECTURE_FRONTEND.md`).
 
 **Décision produit** : plateforme de mise en relation commerces/voisinage
 autour de "paniers surprise" (anti-gaspillage), avec un espace partenaire
@@ -21,10 +21,10 @@ dépendances (`pip-audit`) exécuté en pre-push.
 
 ## État actuel
 
-- Tests au vert au dernier comptage (`SCORECARD.md`) : backend
+- Tests au vert au dernier comptage (`docs/SCORECARD.md`) : backend
   `pytest` 111/111, frontend `vitest` 42/42.
 - Performance/qualité mesurées : 99/100 Lighthouse perf, 100/100 bonnes
-  pratiques (mesure datée, voir `SCORECARD.md` pour la fraîcheur exacte).
+  pratiques (mesure datée, voir `docs/SCORECARD.md` pour la fraîcheur exacte).
 - CGU/confidentialité/mentions légales raccordées dans l'UI avec bandeau
   explicite indiquant qu'il s'agit de brouillons non conformes RGPD/ARTCI.
 - Premier dépôt GitHub privé créé pour ce projet sous le compte
@@ -39,7 +39,7 @@ de la propagation des règles du starter kit dans cette session.
 
 ## Bloquant / en attente d'une décision utilisateur
 
-Liste consolidée depuis `DETTE.md` (points encore ouverts au 2026-09-09) :
+Liste consolidée depuis `docs/DETTE.md` (points encore ouverts au 2026-09-09) :
 
 **Sécurité**
 1. MFA absent.
@@ -69,12 +69,12 @@ Liste consolidée depuis `DETTE.md` (points encore ouverts au 2026-09-09) :
 15. Différenciation visuelle B2B vs B2C à travailler.
 16. Hiérarchie typographique plate sur l'écran Profil.
 
-Détail complet et sources de chaque point : `DETTE.md` à la racine du
-projet (index consolidé, mis à jour au fil de l'eau).
+Détail complet et sources de chaque point : `docs/DETTE.md`
+(index consolidé, mis à jour au fil de l'eau).
 
 ## Dernière session
 
-Consolidation initiale de ce fichier à partir de `DETTE.md`/`SCORECARD.md`
+Consolidation initiale de ce fichier à partir de `docs/DETTE.md`/`docs/SCORECARD.md`
 (aucun fichier `PROJECT_STATUS.md`/`MEMORY.md` n'existait déjà à ce nom
 précis). Création du dépôt `Yannick0911/soutrafood` et premier push (Phase
 1), et propagation des 3 fichiers de règles du starter kit avec fusion
