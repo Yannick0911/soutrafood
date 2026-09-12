@@ -20,7 +20,9 @@ const SECURITY_HEADERS = {
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Permissions-Policy': 'geolocation=(), camera=(), microphone=()',
   'Content-Security-Policy':
-    "default-src 'self'; connect-src 'self' http://127.0.0.1:8010 http://localhost:8010; img-src 'self' data:",
+    // Origine du tunnel backend ajoutée temporairement pour la démo distante
+    // (DETTE.md) — à retirer après la démo, cf. commande de reset.
+    "default-src 'self'; connect-src 'self' http://127.0.0.1:8010 http://localhost:8010 https://sol-weekends-narrow-reach.trycloudflare.com; img-src 'self' data:",
 }
 
 export default defineConfig({
@@ -31,6 +33,10 @@ export default defineConfig({
   },
   preview: {
     headers: SECURITY_HEADERS,
+    // Hôte du tunnel ajouté temporairement pour la démo distante (DETTE.md)
+    // — Vite bloque par défaut tout Host non reconnu (anti DNS-rebinding).
+    // À retirer après la démo, cf. commande de reset.
+    allowedHosts: ['integrated-quantity-sponsors-physics.trycloudflare.com'],
   },
   test: {
     environment: 'jsdom',
