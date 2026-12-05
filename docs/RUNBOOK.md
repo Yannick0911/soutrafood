@@ -1,4 +1,4 @@
-# Runbook — sauvegarde/restauration Postgres local
+# Runbook - sauvegarde/restauration Postgres local
 
 Procédure reproductible, testée en conditions réelles le 2026-09-10
 (voir `PLAN_DURCISSEMENT_LOCAL.md` Checkpoint 6) : sauvegarde du conteneur
@@ -14,7 +14,7 @@ l'identique.
 ```
 
 Produit `backups/soutrafood_<horodatage>.dump` (format custom `pg_dump
--Fc`, compressé). `backups/` est dans `.gitignore` — ces fichiers ne sont
+-Fc`, compressé). `backups/` est dans `.gitignore` - ces fichiers ne sont
 jamais commités.
 
 ## Restauration
@@ -30,6 +30,6 @@ les tables n'existent pas encore.
 
 Un seul niveau de sauvegarde (copie locale sur disque), pas la règle
 3-2-1-1-0 complète de `10-security-checklist.md` (pas de copie hors-site,
-pas de copie immuable) — hors de portée pour une démo locale sur une
+pas de copie immuable) - hors de portée pour une démo locale sur une
 seule machine. Suffisant pour se prémunir d'une erreur manuelle (ex.
 `TRUNCATE` accidentel) pendant le développement ou la démo.

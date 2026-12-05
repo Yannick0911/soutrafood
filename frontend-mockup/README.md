@@ -1,7 +1,7 @@
-# Maquette visuelle React — SoutraFood (Phase 4a)
+# Maquette visuelle React - SoutraFood (Phase 4a)
 
 Exploration de direction visuelle pour la future migration du frontend vers React.
-**Dossier isolé, aucune donnée réelle, aucun appel API** — tout est branché sur des
+**Dossier isolé, aucune donnée réelle, aucun appel API** - tout est branché sur des
 données factices (`src/data/mockData.js`) reprenant la forme des modèles backend
 (`User`, `Store`, `Box`, `Order`, `CommunityMeal`).
 
@@ -22,7 +22,7 @@ actuel (8090) de SoutraFood.
 ## Navigation dans la maquette
 
 Une barre fine en haut de l'écran ("Vue client" / "Vue partenaire") permet de
-basculer entre les 4 écrans — elle ne fait pas partie de l'app réelle, c'est
+basculer entre les 4 écrans - elle ne fait pas partie de l'app réelle, c'est
 un outil de démo pour cette exploration :
 
 - **Vue client** → onglets en bas : Paniers (accueil), Voisins (Coin des
@@ -32,14 +32,14 @@ un outil de démo pour cette exploration :
 
 ## Direction visuelle
 
-- **Orange `#f97316` inchangé** — couleur de marque déjà utilisée dans
+- **Orange `#f97316` inchangé** - couleur de marque déjà utilisée dans
   `index.html`/`business.html`/`profile.html`, cohérente avec les photos
   réelles de `assets/hero/`.
-- **`stone` à la place de `slate`** pour les neutres — un gris chaud plutôt
+- **`stone` à la place de `slate`** pour les neutres - un gris chaud plutôt
   que le gris-bleu froid par défaut des dashboards SaaS.
 - **Vert olive personnalisé** (`olive-*`, défini dans `src/index.css`) à la
   place du vert "succès" générique, pour les badges économies/statut.
-- **Aucune webfont** — stack système uniquement, pour rester léger sur les
+- **Aucune webfont** - stack système uniquement, pour rester léger sur les
   connexions data du marché ivoirien.
 
 ## Périmètre

@@ -1,4 +1,4 @@
-# Audit technique — SoutraFood
+# Audit technique - SoutraFood
 
 Date de l'audit : 2026-09-08
 Méthode : lecture seule du dépôt local `/home/sycy0911/dev/SoutraFood` (branche `main`), inspection du code source, de l'historique git, et de l'environnement Python local (venv).
@@ -32,35 +32,35 @@ Arborescence complète (hors `.git`, `venv`, `__pycache__`) :
 
 ```
 .
-├── assets/hero/           (1.webp → 6.webp — images du slider hero de la landing page)
-├── business.html          (569 lignes) — Dashboard "Espace Partenaire" (gestion des paniers d'un magasin)
-├── database.py            (26 lignes)  — Connexion SQLAlchemy à la base SQLite
-├── DESIGN.md               (32 lignes)  — Charte graphique / règles Tailwind CSS à respecter
-├── index.html              (1332 lignes) — Landing page + app cliente (catalogue, auth, commandes, "Coin des Voisins")
-├── main.py                 (337 lignes) — Point d'entrée FastAPI, toutes les routes de l'API
-├── models.py                (109 lignes) — Modèles SQLAlchemy (ORM)
-├── profile.html              (674 lignes) — Page "Mon Profil" (historique commandes, mes plats communautaires, QR code)
-├── schemas.py                (152 lignes) — Schémas Pydantic (validation entrée/sortie API)
-├── soutrafood.db              (fichier SQLite, 122 880 octets — ancienne base, non ignorée par erreur ? voir note)
-├── soutrafood_v2.db            (fichier SQLite, 348 160 octets — base active référencée par database.py)
-├── .vscode/settings.json         — configure l'interpréteur Python du workspace vers venv/bin/python
+├── assets/hero/           (1.webp → 6.webp - images du slider hero de la landing page)
+├── business.html          (569 lignes) - Dashboard "Espace Partenaire" (gestion des paniers d'un magasin)
+├── database.py            (26 lignes)  - Connexion SQLAlchemy à la base SQLite
+├── DESIGN.md               (32 lignes)  - Charte graphique / règles Tailwind CSS à respecter
+├── index.html              (1332 lignes) - Landing page + app cliente (catalogue, auth, commandes, "Coin des Voisins")
+├── main.py                 (337 lignes) - Point d'entrée FastAPI, toutes les routes de l'API
+├── models.py                (109 lignes) - Modèles SQLAlchemy (ORM)
+├── profile.html              (674 lignes) - Page "Mon Profil" (historique commandes, mes plats communautaires, QR code)
+├── schemas.py                (152 lignes) - Schémas Pydantic (validation entrée/sortie API)
+├── soutrafood.db              (fichier SQLite, 122 880 octets - ancienne base, non ignorée par erreur ? voir note)
+├── soutrafood_v2.db            (fichier SQLite, 348 160 octets - base active référencée par database.py)
+├── .vscode/settings.json         - configure l'interpréteur Python du workspace vers venv/bin/python
 └── .gitignore
 ```
 
-Note : les fichiers `.db` sont présents physiquement sur le disque mais le pattern `*.db` du `.gitignore` les exclut du suivi git — ils ne sont donc pas versionnés (confirmé par `git status`, aucun fichier `.db` n'apparaît).
+Note : les fichiers `.db` sont présents physiquement sur le disque mais le pattern `*.db` du `.gitignore` les exclut du suivi git - ils ne sont donc pas versionnés (confirmé par `git status`, aucun fichier `.db` n'apparaît).
 
 Rôle en une phrase de chaque fichier significatif :
 
 | Fichier | Rôle |
 |---|---|
 | `main.py` | Déclare l'application FastAPI, le middleware CORS, le hashing de mot de passe, et toutes les routes REST (stores, boxes, users, login, orders, community-meals, community-orders) ainsi qu'une tâche de fond asynchrone de nettoyage. |
-| `models.py` | Définit les 5 tables SQLAlchemy (`User`, `Store`, `Box`, `Order`, `CommunityMeal`, `CommunityOrder` — 6 classes) et leurs relations ORM. |
+| `models.py` | Définit les 5 tables SQLAlchemy (`User`, `Store`, `Box`, `Order`, `CommunityMeal`, `CommunityOrder` - 6 classes) et leurs relations ORM. |
 | `database.py` | Crée le moteur SQLAlchemy pointant vers `sqlite:///./soutrafood_v2.db` et expose la dépendance `get_db()`. |
 | `schemas.py` | Définit les schémas Pydantic `*Create`/`*Update`/`*Response` utilisés pour valider les requêtes et sérialiser les réponses de l'API. |
 | `index.html` | Page principale grand public : landing page, modale login/register, catalogue de paniers, section "Coin des Voisins", flux de commande et de paiement Mobile Money simulé. |
 | `business.html` | Dashboard partenaire : liste/ajout/édition/suppression des paniers pour un magasin (identifié par une constante `STORE_ID` codée en dur, voir section 8). |
 | `profile.html` | Page profil utilisateur connecté : historique des commandes, notation, mes plats "Coin des Voisins", QR code de retrait, déconnexion. |
-| `DESIGN.md` | Document de charte graphique (règles Tailwind) — pas du code exécutable. |
+| `DESIGN.md` | Document de charte graphique (règles Tailwind) - pas du code exécutable. |
 
 Aucun fichier JavaScript séparé : tout le JS est inline dans des balises `<script>` à l'intérieur des fichiers HTML.
 
@@ -69,7 +69,7 @@ Aucun fichier JavaScript séparé : tout le JS est inline dans des balises `<scr
 ## 3. Dépendances
 
 ### Contenu de `requirements.txt`
-Le fichier fait **328 lignes** et correspond à un export brut d'un environnement **conda "anaconda-navigator"** complet (`pip freeze` ou équivalent conda), pas à une liste de dépendances du projet. Il contient des centaines de paquets sans rapport avec SoutraFood (`jupyter`, `spyder`, `torch==1.12.1`, `scikit-learn`, `discord.py==2.3.2`, `Scrapy`, etc.), et de nombreuses lignes au format `paquet @ file:///chemin/local/...` qui référencent des chemins de build conda locaux à la machine d'origine — **ce fichier est inutilisable tel quel pour réinstaller l'environnement sur une autre machine** (les URLs `file://` ne sont pas résolvables ailleurs).
+Le fichier fait **328 lignes** et correspond à un export brut d'un environnement **conda "anaconda-navigator"** complet (`pip freeze` ou équivalent conda), pas à une liste de dépendances du projet. Il contient des centaines de paquets sans rapport avec SoutraFood (`jupyter`, `spyder`, `torch==1.12.1`, `scikit-learn`, `discord.py==2.3.2`, `Scrapy`, etc.), et de nombreuses lignes au format `paquet @ file:///chemin/local/...` qui référencent des chemins de build conda locaux à la machine d'origine - **ce fichier est inutilisable tel quel pour réinstaller l'environnement sur une autre machine** (les URLs `file://` ne sont pas résolvables ailleurs).
 
 Les seules lignes en rapport direct avec le projet parmi les 328 :
 ```
@@ -80,12 +80,12 @@ SQLAlchemy @ file:///tmp/abs_18b3238f-9c23-4182-a392-63af30a93c1er8j_yw60/croots
 
 ### Écart déclaré vs réellement utilisé
 Imports réels trouvés dans le code Python (`main.py`, `models.py`, `database.py`, `schemas.py`) :
-- `fastapi` (FastAPI, Depends, HTTPException, status, Query, CORSMiddleware) — **absent de requirements.txt**
-- `sqlalchemy` (create_engine, sessionmaker, Session, types ORM) — présent (via export conda, version différente de celle installée localement)
-- `passlib` (CryptContext) — **absent de requirements.txt**
-- `pydantic` (BaseModel, ConfigDict, Field) — **absent de requirements.txt**
-- `uvicorn` (nécessaire pour lancer le serveur, pas importé dans le code mais requis en pratique) — **absent de requirements.txt**
-- Modules standard : `random`, `string`, `asyncio`, `datetime`, `typing` — inutile de les déclarer.
+- `fastapi` (FastAPI, Depends, HTTPException, status, Query, CORSMiddleware) - **absent de requirements.txt**
+- `sqlalchemy` (create_engine, sessionmaker, Session, types ORM) - présent (via export conda, version différente de celle installée localement)
+- `passlib` (CryptContext) - **absent de requirements.txt**
+- `pydantic` (BaseModel, ConfigDict, Field) - **absent de requirements.txt**
+- `uvicorn` (nécessaire pour lancer le serveur, pas importé dans le code mais requis en pratique) - **absent de requirements.txt**
+- Modules standard : `random`, `string`, `asyncio`, `datetime`, `typing` - inutile de les déclarer.
 
 ### Versions réellement installées dans le venv local
 Vérifiées via `importlib.metadata` sur `venv/bin/python` :
@@ -101,7 +101,7 @@ Vérifiées via `importlib.metadata` sur `venv/bin/python` :
 
 ### Version de Python et environnement
 - `python3 --version` (système) : **Python 3.10.9**
-- `venv/pyvenv.cfg` : `home = /home/sycy0911/anaconda3/bin`, `version = 3.10.9`, `include-system-site-packages = false` — le venv du projet a été créé à partir de l'interpréteur **Anaconda base**, pas d'un Python système autonome.
+- `venv/pyvenv.cfg` : `home = /home/sycy0911/anaconda3/bin`, `version = 3.10.9`, `include-system-site-packages = false` - le venv du projet a été créé à partir de l'interpréteur **Anaconda base**, pas d'un Python système autonome.
 - `venv/bin/pip` est absent (seuls `bin/` et `include/` existent dans le venv, pas de `pip` fonctionnel constaté lors du test `venv/bin/pip check`), donc `pip check` n'a pas pu être exécuté pour détecter des conflits de dépendances.
 - Un environnement conda `base` est actif par défaut sur la machine (`conda` disponible, `$CONDA_DEFAULT_ENV=base`).
 
@@ -111,13 +111,13 @@ Vérifiées via `importlib.metadata` sur `venv/bin/python` :
 
 - **Aucun fichier `.env` ni `.env.example`** trouvé dans le projet.
 - **Aucune variable d'environnement** n'est lue nulle part dans le code Python (aucun `os.environ` / `os.getenv` trouvé dans `main.py`, `database.py`, `models.py`, `schemas.py`).
-- **URL de base de données codée en dur** dans `database.py:5` : `SQLALCHEMY_DATABASE_URL = "sqlite:///./soutrafood_v2.db"` — identique en local et en production, aucun mécanisme de bascule.
+- **URL de base de données codée en dur** dans `database.py:5` : `SQLALCHEMY_DATABASE_URL = "sqlite:///./soutrafood_v2.db"` - identique en local et en production, aucun mécanisme de bascule.
 - **URL de l'API backend codée en dur, répétée dans chaque appel `fetch()`** des trois pages HTML (`index.html`, `business.html`, `profile.html`), sans variable de configuration centralisée ni fichier de config JS. Au total 16 occurrences de l'URL en dur relevées dans les 3 fichiers HTML (état actuel, après les modifications non commitées) :
   - `https://soutrafood-api.onrender.com/...` partout dans `business.html` (3 occurrences) et `profile.html` (7 occurrences), ainsi que dans `index.html` (6 occurrences).
-- **Mécanisme de bascule local/prod actuel** : confirmé par le diff non commité (section 1) — il s'agit d'un **remplacement manuel de texte** (`http://127.0.0.1:8000` → `https://soutrafood-api.onrender.com`) directement dans le code source HTML avant chaque déploiement, répété dans chaque fichier et chaque appel `fetch`. Aucun fichier de configuration, aucune variable JS globale, aucun `.env` ne pilote ce choix.
-- **Constante métier codée en dur** : `business.html:279` — `const STORE_ID = 1;` — le dashboard partenaire est câblé en dur sur le magasin d'id `1`, sans mécanisme de sélection ou d'authentification du magasin.
+- **Mécanisme de bascule local/prod actuel** : confirmé par le diff non commité (section 1) - il s'agit d'un **remplacement manuel de texte** (`http://127.0.0.1:8000` → `https://soutrafood-api.onrender.com`) directement dans le code source HTML avant chaque déploiement, répété dans chaque fichier et chaque appel `fetch`. Aucun fichier de configuration, aucune variable JS globale, aucun `.env` ne pilote ce choix.
+- **Constante métier codée en dur** : `business.html:279` - `const STORE_ID = 1;` - le dashboard partenaire est câblé en dur sur le magasin d'id `1`, sans mécanisme de sélection ou d'authentification du magasin.
 - Aucune clé API, secret, token ou mot de passe en clair détecté dans le code source (recherche `TODO|FIXME|hardcod` et recherche des URLs n'a rien remonté de ce type).
-- QR code généré côté client via un appel à un service tiers public non authentifié : `https://api.qrserver.com/v1/create-qr-code/...` (dans `index.html` et `profile.html`), avec des données statiques (`data=SoutraFood`, `data=SoutraFoodCommunity`) — pas de génération dynamique liée à la commande réelle constatée sur ces lignes précises.
+- QR code généré côté client via un appel à un service tiers public non authentifié : `https://api.qrserver.com/v1/create-qr-code/...` (dans `index.html` et `profile.html`), avec des données statiques (`data=SoutraFood`, `data=SoutraFoodCommunity`) - pas de génération dynamique liée à la commande réelle constatée sur ces lignes précises.
 
 ---
 
@@ -163,7 +163,7 @@ Constat factuel : `allow_origins=["*"]` **et** `allow_credentials=True` sont act
 | POST | `/community-orders/` | 261 | Réserve un plat communautaire (empêche l'auto-réservation, génère un code) |
 | DELETE | `/community-meals/{meal_id}` | 304 | Supprime un plat (vérifie que `user_id` == propriétaire) |
 
-Aucune route n'utilise de dépendance d'authentification par token/session (`Depends(get_current_user)` ou équivalent) — toutes les routes sont accessibles sans jeton, la seule "protection" observée est une vérification manuelle d'égalité d'ID (`user_id`) passée en paramètre de requête ou de corps, par exemple `DELETE /community-meals/{meal_id}?user_id=...` (ligne 305-311) ou `DELETE /community-meals/{meal_id}` : le `user_id` autorisant la suppression est fourni par le client lui-même, sans vérification cryptographique de session.
+Aucune route n'utilise de dépendance d'authentification par token/session (`Depends(get_current_user)` ou équivalent) - toutes les routes sont accessibles sans jeton, la seule "protection" observée est une vérification manuelle d'égalité d'ID (`user_id`) passée en paramètre de requête ou de corps, par exemple `DELETE /community-meals/{meal_id}?user_id=...` (ligne 305-311) ou `DELETE /community-meals/{meal_id}` : le `user_id` autorisant la suppression est fourni par le client lui-même, sans vérification cryptographique de session.
 
 ### Tâche de fond
 `main.py:317-336` : une coroutine `cleanup_community_meals()` tourne en boucle infinie (`asyncio.sleep(900)`, soit 15 minutes) et purge le champ `photo_base64` des plats communautaires fermés depuis plus de 3 heures. Lancée au démarrage via l'event `startup` (API `@app.on_event("startup")`, syntaxe FastAPI dépréciée en faveur de `lifespan`).
@@ -210,10 +210,10 @@ Basée sur `localStorage`, clé `soutrafood_user_id` :
 - Écrite dans `index.html` après login/register réussi (`localStorage.setItem('soutrafood_user_id', data.id)`).
 - Lue dans `index.html` (4 endroits) et `profile.html` (3 endroits) pour identifier l'utilisateur courant.
 - Supprimée dans `profile.html` lors de la déconnexion (`localStorage.removeItem('soutrafood_user_id')`).
-- **`business.html` ne lit ni n'écrit jamais `localStorage`** et ne contient aucune vérification de session, mot de passe ou jeton — le dashboard partenaire est accessible en ouvrant simplement l'URL, sans authentification d'aucune sorte.
+- **`business.html` ne lit ni n'écrit jamais `localStorage`** et ne contient aucune vérification de session, mot de passe ou jeton - le dashboard partenaire est accessible en ouvrant simplement l'URL, sans authentification d'aucune sorte.
 
 ### Dépendances JS/CSS externes
-- **Tailwind CSS via CDN "play"** (`<script src="https://cdn.tailwindcss.com"></script>`) dans les 3 pages — pas de build Tailwind, pas de `tailwind.config.js`, pas de purge CSS (usage non recommandé par Tailwind en production, mais c'est l'état actuel constaté).
+- **Tailwind CSS via CDN "play"** (`<script src="https://cdn.tailwindcss.com"></script>`) dans les 3 pages - pas de build Tailwind, pas de `tailwind.config.js`, pas de purge CSS (usage non recommandé par Tailwind en production, mais c'est l'état actuel constaté).
 - **Google Fonts** (police "Poppins") via `<link href="https://fonts.googleapis.com/...">` dans `index.html` et `profile.html`.
 - **api.qrserver.com** (génération de QR code côté image, service tiers public) dans `index.html` et `profile.html`.
 - Aucun framework JS (pas de React/Vue/Angular), pas de bundler (pas de `package.json` trouvé à la racine), tout le JS est vanilla et inline.
@@ -235,19 +235,19 @@ Recherche `TODO|FIXME|HACK|XXX` sur tout le code source : **aucune occurrence r�
 Le dashboard partenaire (`business.html`) n'a **aucune barrière d'accès** : ni login, ni mot de passe, ni vérification de session. Il expose en lecture/écriture/suppression tous les paniers d'un `store_id` codé en dur (`STORE_ID = 1`), accessible à quiconque connaît/ouvre l'URL de la page.
 
 ### Autorisation applicative faible côté API
-Les routes de suppression (`DELETE /community-meals/{meal_id}`) et d'accès aux ressources d'un utilisateur ne s'appuient pas sur un jeton de session vérifié côté serveur, mais sur un `user_id` transmis par le client lui-même dans les paramètres de requête — un client peut passer n'importe quel `user_id` sans preuve d'identité (pas de JWT, pas de cookie de session signé, pas de middleware d'authentification FastAPI de type `OAuth2PasswordBearer`).
+Les routes de suppression (`DELETE /community-meals/{meal_id}`) et d'accès aux ressources d'un utilisateur ne s'appuient pas sur un jeton de session vérifié côté serveur, mais sur un `user_id` transmis par le client lui-même dans les paramètres de requête - un client peut passer n'importe quel `user_id` sans preuve d'identité (pas de JWT, pas de cookie de session signé, pas de middleware d'authentification FastAPI de type `OAuth2PasswordBearer`).
 
 ### CORS potentiellement incohérent
-`allow_origins=["*"]` combiné à `allow_credentials=True` (voir section 5) — configuration jugée sensible par les standards CORS (le spec W3C interdit normalement la combinaison wildcard + credentials côté navigateur ; le comportement réel dépend de l'implémentation Starlette/FastAPI). Point factuel à vérifier lors de la refonte.
+`allow_origins=["*"]` combiné à `allow_credentials=True` (voir section 5) - configuration jugée sensible par les standards CORS (le spec W3C interdit normalement la combinaison wildcard + credentials côté navigateur ; le comportement réel dépend de l'implémentation Starlette/FastAPI). Point factuel à vérifier lors de la refonte.
 
 ### Bascule de configuration manuelle et source de bugs
 Le mécanisme observé de bascule dev/prod (remplacement manuel de chaînes `http://127.0.0.1:8000` par `https://soutrafood-api.onrender.com` dans 3 fichiers HTML à la fois, 16 occurrences au total) est fragile : le diff non commité au moment de l'audit montre que cette bascule est faite à la main avant chaque déploiement, ce qui est source d'erreurs (oubli d'une occurrence, incohérence entre pages).
 
 ### `requirements.txt` non fonctionnel
-Fichier de 328 lignes issu d'un export d'environnement conda global (voir section 3), contenant des centaines de paquets sans rapport avec le projet et des chemins `file://` locaux à la machine de développement. **Il ne peut pas être utilisé tel quel pour provisionner un environnement de déploiement** (ex. Render) de façon fiable — d'ailleurs il omet `fastapi`, `uvicorn`, `pydantic` et `passlib`, qui sont pourtant strictement nécessaires au fonctionnement de `main.py`.
+Fichier de 328 lignes issu d'un export d'environnement conda global (voir section 3), contenant des centaines de paquets sans rapport avec le projet et des chemins `file://` locaux à la machine de développement. **Il ne peut pas être utilisé tel quel pour provisionner un environnement de déploiement** (ex. Render) de façon fiable - d'ailleurs il omet `fastapi`, `uvicorn`, `pydantic` et `passlib`, qui sont pourtant strictement nécessaires au fonctionnement de `main.py`.
 
 ### Duplication de code frontend
-Les 3 fichiers HTML dupliquent chacun leur propre logique de fetch, de gestion d'erreurs, et de constante d'URL d'API — aucune mutualisation (pas de fichier `.js` partagé, pas de module commun).
+Les 3 fichiers HTML dupliquent chacun leur propre logique de fetch, de gestion d'erreurs, et de constante d'URL d'API - aucune mutualisation (pas de fichier `.js` partagé, pas de module commun).
 
 ### Événement de démarrage FastAPI en syntaxe dépréciée
 `@app.on_event("startup")` (main.py:334) utilise l'API évènementielle dépréciée de FastAPI au profit du pattern `lifespan` recommandé dans les versions récentes (FastAPI 0.135.3 est installée, qui supporte `lifespan`).
@@ -260,7 +260,7 @@ Deux fichiers `.db` coexistent sur le disque (`soutrafood.db` et `soutrafood_v2.
 |---|---|
 | "bcrypt figé à 3.2.2 pour un bug de compatibilité connu" | Version **réellement installée dans le venv local : bcrypt 4.0.1**. Aucune référence à `bcrypt==3.2.2` trouvée nulle part (ni dans `requirements.txt`, qui ne pin aucune version exploitable pour bcrypt, ni dans le venv). |
 | "CORS en `allow_origins=["*"]` + `allow_credentials=False`" | Le code actuel a `allow_origins=["*"]` **et `allow_credentials=True`** (main.py:29), pas `False`. |
-| "DB SQLite locale (soutrafood_v2.db), non persistante en prod (Render free tier)" | Confirmé pour le nom de fichier et l'usage local ; le caractère non-persistant en prod n'a pas pu être vérifié depuis ce dépôt local (aucune configuration Render trouvée dans le repo — pas de `render.yaml`, pas de `Procfile`). |
+| "DB SQLite locale (soutrafood_v2.db), non persistante en prod (Render free tier)" | Confirmé pour le nom de fichier et l'usage local ; le caractère non-persistant en prod n'a pas pu être vérifié depuis ce dépôt local (aucune configuration Render trouvée dans le repo - pas de `render.yaml`, pas de `Procfile`). |
 | "Session via localStorage" | Confirmé pour `index.html` et `profile.html`, mais **`business.html` n'utilise aucun mécanisme de session** (ni localStorage ni autre). |
 | "Aucun test automatisé identifié" | Confirmé. |
 | "Pas de dossier `.agents/rules/`" | Confirmé, aucun dossier de ce nom trouvé. |
@@ -277,7 +277,7 @@ Aucun script de lancement (`run.sh`, `Makefile`, `Procfile`) ni bloc `if __name_
 ```bash
 uvicorn main:app --reload
 ```
-exécuté depuis la racine du projet avec l'environnement virtuel `venv` activé (celui-ci contient `fastapi`, `uvicorn`, `sqlalchemy`, `pydantic`, `passlib`, `bcrypt` — versions listées en section 3). Le frontend, lui, n'a pas de serveur dédié : les fichiers `.html` sont ouverts directement (double-clic / `file://`) ou servis statiquement (Netlify en prod) ; en dev local, les appels `fetch()` pointaient vers `http://127.0.0.1:8000` avant la bascule manuelle observée dans le diff non commité (section 1 et 4).
+exécuté depuis la racine du projet avec l'environnement virtuel `venv` activé (celui-ci contient `fastapi`, `uvicorn`, `sqlalchemy`, `pydantic`, `passlib`, `bcrypt` - versions listées en section 3). Le frontend, lui, n'a pas de serveur dédié : les fichiers `.html` sont ouverts directement (double-clic / `file://`) ou servis statiquement (Netlify en prod) ; en dev local, les appels `fetch()` pointaient vers `http://127.0.0.1:8000` avant la bascule manuelle observée dans le diff non commité (section 1 et 4).
 
 ### OS / environnement
 - OS de la machine d'audit : **Ubuntu 24.04.4 LTS** (noyau `6.8.0-139-generic`, x86_64).
@@ -294,7 +294,7 @@ exécuté depuis la racine du projet avec l'environnement virtuel `venv` activé
 2. **CORS** : contexte annonçait `allow_credentials=False` → code réel : `allow_credentials=True` combiné à `allow_origins=["*"]`.
 3. **Session frontend** : contexte annonçait "session via localStorage" de façon générale → vrai pour `index.html`/`profile.html`, faux pour `business.html` qui n'a aucune session ni authentification.
 4. **`requirements.txt`** : non mentionné comme problématique dans le contexte connu, mais s'avère être un export conda global de 328 paquets, inutilisable pour reproduire l'environnement, et omettant `fastapi`, `uvicorn`, `pydantic`, `passlib`.
-5. **Configuration/secrets** : non mentionné dans le contexte connu — absence totale de `.env`, toute la configuration (URL DB, URL API) est en dur dans le code source, avec bascule dev/prod faite manuellement par édition de texte dans 3 fichiers HTML.
-6. **Authentification `business.html`** : non mentionné dans le contexte connu — le dashboard partenaire n'a aucune protection d'accès et utilise un `STORE_ID` codé en dur.
+5. **Configuration/secrets** : non mentionné dans le contexte connu - absence totale de `.env`, toute la configuration (URL DB, URL API) est en dur dans le code source, avec bascule dev/prod faite manuellement par édition de texte dans 3 fichiers HTML.
+6. **Authentification `business.html`** : non mentionné dans le contexte connu - le dashboard partenaire n'a aucune protection d'accès et utilise un `STORE_ID` codé en dur.
 7. **Tests** : confirmé conforme au contexte connu (aucun test automatisé).
 8. **`.agents/rules/`** : confirmé conforme au contexte connu (dossier absent).

@@ -28,7 +28,7 @@ dépendances (`pip-audit`) exécuté en pre-push.
 - CGU/confidentialité/mentions légales raccordées dans l'UI avec bandeau
   explicite indiquant qu'il s'agit de brouillons non conformes RGPD/ARTCI.
 - Premier dépôt GitHub privé créé pour ce projet sous le compte
-  `Yannick0911` (`Yannick0911/soutrafood`) dans cette même session — voir
+  `Yannick0911` (`Yannick0911/soutrafood`) dans cette même session - voir
   Phase 1 de `~/dev/CONSOLIDATION_REPORT.md`. Le remote historique
   `darkson0911/soutrafood-API` reste également configuré (`origin`).
 
@@ -43,9 +43,9 @@ Liste consolidée depuis `docs/DETTE.md` (points encore ouverts au 2026-09-09) :
 
 **Sécurité**
 1. MFA absent.
-2. `POST /stores/` sans vérification de légitimité — création de faux
+2. `POST /stores/` sans vérification de légitimité - création de faux
    commerces partenaires possible.
-3. Pas de refresh token (sessions 7j/24h sans rotation — décision
+3. Pas de refresh token (sessions 7j/24h sans rotation - décision
    assumée tant que le volume reste faible).
 4. Reset de mot de passe toujours manuel (script admin, pas de
    self-service SMS OTP).
@@ -78,5 +78,5 @@ Consolidation initiale de ce fichier à partir de `docs/DETTE.md`/`docs/SCORECAR
 (aucun fichier `PROJECT_STATUS.md`/`MEMORY.md` n'existait déjà à ce nom
 précis). Création du dépôt `Yannick0911/soutrafood` et premier push (Phase
 1), et propagation des 3 fichiers de règles du starter kit avec fusion
-(pas d'écrasement) sur `25-project-conventions.md` (Phase 3) — voir
+(pas d'écrasement) sur `25-project-conventions.md` (Phase 3) - voir
 `~/dev/CONSOLIDATION_REPORT.md`.
