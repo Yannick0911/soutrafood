@@ -1,4 +1,4 @@
-# SoutraFood — Anti-Food-Waste B2B/B2C Marketplace
+# SoutraFood | Anti-Food-Waste B2B/B2C Marketplace
 
 ![Python](https://img.shields.io/badge/Python-FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-SQLAlchemy_2.0-4169E1?style=flat-square&logo=postgresql&logoColor=white)
@@ -71,4 +71,4 @@ pytest
 
 ## Author
 
-Built by **Yannick Sica** — Full-Stack Engineer & AI-Native Solo Builder (Abidjan, Côte d'Ivoire).
+Built by **Yannick Sica** | Full-Stack Engineer & AI-Native Solo Builder (Abidjan, Côte d'Ivoire).
