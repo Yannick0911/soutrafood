@@ -4,3 +4,6 @@ __pycache__/
 .env
 backups/
 .claude/scheduled_tasks.lock
+videos/
+qa-screenshots/
+*.migre
